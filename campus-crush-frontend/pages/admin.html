@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Dashboard | Campus Life</title>
+
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/admin.css">
+
+</head><body><div class="admin-layout"><aside class="admin-sidebar">
+    <div class="admin-brand">Campus<span>Life</span></div>
+
+    <h3>ADMIN PANEL</h3>
+
+    <nav>
+        <a href="#dashboard" class="active">Dashboard</a>
+        <a href="#college-verifications">College Verifications</a>
+        <a href="#users">User Management</a>
+        <a href="#colleges">College Management</a>
+        <a href="#activity">Admin Activity</a>
+    </nav>
+
+    <button id="adminLogout" class="admin-logout">
+        Logout
+    </button>
+</aside>
+
+<main class="admin-main">
+
+    <header class="admin-header">
+        <div>
+            <h1>Admin Dashboard</h1>
+            <p>Manage your Campus Life platform.</p>
+        </div>
+
+        <div class="admin-profile">
+            <span id="adminName">Administrator</span>
+            <span class="admin-badge">ADMIN</span>
+        </div>
+    </header>
+
+    <section id="dashboard" class="admin-section">
+
+        <h2>Overview</h2>
+
+        <div class="admin-stats">
+
+            <div class="stat-card">
+                <h3>Total Users</h3>
+                <p id="totalUsers">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Total Colleges</h3>
+                <p id="totalColleges">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Pending Verifications</h3>
+                <p id="pendingVerifications">--</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Approved Verifications</h3>
+                <p id="approvedVerifications">--</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section id="college-verifications" class="admin-section">
+
+        <div class="section-heading">
+            <div>
+                <h2>College Verification Requests</h2>
+                <p>Review and manage student college verification requests.</p>
+            </div>
+
+            <button id="refreshRequests" class="admin-button">
+                Refresh
+            </button>
+        </div>
+
+        <div id="verificationMessage"></div>
+
+        <div class="table-container">
+
+            <table class="admin-table">
+
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Personal Email</th>
+                        <th>College</th>
+                        <th>College Email</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="verificationRequestsBody">
+
+                    <tr>
+                        <td colspan="6">Loading requests...</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- COLLEGE ID CARD PREVIEW MODAL -->
+<div id="idCardModal" class="id-card-modal" hidden>
+    <div class="id-card-modal-content">
+
+        <div class="id-card-modal-header">
+            <h2>College ID Card</h2>
+
+            <button id="closeIdCardModal" type="button">
+                &times;
+            </button>
+        </div>
+
+        <iframe
+            id="idCardFrame"
+            title="College ID Card Preview">
+        </iframe>
+
+    </div>
+</div>
+
+    <section id="users" class="admin-section">
+        <h2>User Management</h2>
+        <p>User management panel will be added next.</p>
+    </section>
+
+    <section id="colleges" class="admin-section">
+        <h2>College Management</h2>
+        <p>College management panel will be added next.</p>
+    </section>
+
+    <section id="activity" class="admin-section">
+        <h2>Admin Activity</h2>
+        <p>Admin activity history will be added next.</p>
+    </section>
+
+</main>
+
+</div>
+
+<script src="../js/config.js"></script>
+<script src="../js/admin.js"></script>
+
+</body>
+</html>

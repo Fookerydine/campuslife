@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Campus Life | Connect with Your Campus</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/stories.css">
+    <link rel="stylesheet" href="css/matching.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/reels.css">
+    <link rel="stylesheet" href="css/follows.css">
+    <link rel="stylesheet" href="css/post-viewer.css">
+    <link rel="stylesheet" href="css/college-verification.css">
+    <link rel="stylesheet" href="css/communities.css">
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="logo">
+                <h2>Campus<span>Life</span></h2>
+            </div>
+
+            <nav class="sidebar-navigation">
+
+                <a href="#" class="nav-link active" data-page="home">
+                    <i data-lucide="home"></i>
+                    <span>Home</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="explore">
+                    <i data-lucide="compass"></i>
+                    <span>Explore</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="chat">
+    <i data-lucide="message-circle"></i>
+    <span>Chats</span>
+    <span class="unread-chat-badge" id="desktopUnreadChatBadge" style="display: none;">0</span>
+</a>
+
+                <a href="#" class="nav-link" data-page="campus">
+                    <i data-lucide="users"></i>
+                    <span>Campus</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="matching">
+        <i data-lucide="heart"></i>
+        <span>Connect</span>
+    </a>
+
+                <a href="#" class="nav-link" data-page="profile">
+                    <i data-lucide="user-round"></i>
+                    <span>Profile</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="notifications">
+                    <i data-lucide="bell"></i>
+                    <span>Notifications</span>
+                </a>
+
+                <a href="#" class="nav-link" data-page="saved">
+                    <i data-lucide="bookmark"></i>
+                    <span>Saved Posts</span>
+                </a>
+
+            </nav>
+
+            <button class="create-post-btn" id="createPostBtn">
+                <i data-lucide="plus-square"></i>
+                Create Post
+            </button>
+
+            <div class="sidebar-bottom">
+
+                <a href="#" class="nav-link">
+                    <i data-lucide="settings"></i>
+                    <span>Settings</span>
+                </a>
+
+                <a href="#" class="nav-link">
+                    <i data-lucide="life-buoy"></i>
+                    <span>Help & Support</span>
+                </a>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Header -->
+<header class="top-header">
+
+    <div class="mobile-logo">
+        <h2>Campus<span>Life</span></h2>
+    </div>
+
+    <div class="header-actions">
+
+        <button
+            type="button"
+            class="icon-btn notification-bell-btn"
+            onclick="showAppPage('notifications')"
+            aria-label="Open notifications"
+        >
+            <i data-lucide="bell"></i>
+            <span class="notification-badge" id="headerNotificationBadge"
+                  style="display: none;">0</span>
+        </button>
+
+        
+
+    </div>
+
+</header>
+
+            <!-- Page Content -->
+            <section class="page-content" id="pageContent">
+
+                <div class="feed-layout">
+
+                    <!-- Feed -->
+                    <div class="feed">
+
+                        <!-- CAMPUS STORIES -->
+<div class="stories-section">
+
+    <div class="stories-container" id="storiesContainer">
+
+        <!-- YOUR STORY -->
+        <div class="story" id="createStoryBtn">
+
+            <div class="story-circle own-story">
+                <i data-lucide="plus"></i>
+            </div>
+
+            <span>Your Story</span>
+
+        </div>
+
+        <!-- DEMO STORIES -->
+
+        <div class="story" data-story-id="1">
+
+            <div class="story-circle story-one">
+                A
+            </div>
+
+            <span>Aarav</span>
+
+        </div>
+
+        <div class="story" data-story-id="2">
+
+            <div class="story-circle story-two">
+                P
+            </div>
+
+            <span>Priya</span>
+
+        </div>
+
+        <div class="story" data-story-id="3">
+
+            <div class="story-circle story-three">
+                R
+            </div>
+
+            <span>Rahul</span>
+
+        </div>
+
+        <div class="story" data-story-id="4">
+
+            <div class="story-circle story-four">
+                S
+            </div>
+
+            <span>Simran</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+                        <!-- Post Feed -->
+                        <div class="posts-container" id="postsContainer"></div>
+                        </div>
+
+
+                    <!-- Right Panel -->
+                    <aside class="right-panel">
+
+                        <!-- RECENT NOTIFICATIONS -->
+
+<div class="panel-card home-notifications-card">
+
+    <div class="home-notifications-header">
+        <h3>Recent Notifications</h3>
+
+    </div>
+
+    <div id="homeNotificationsList">
+        <p>Loading notifications...</p>
+    </div>
+
+</div>
+          
+                    </aside>
+
+                </div>
+
+            </section>
+
+
+            <!-- CAMPUS COMMUNITIES PAGE -->
+
+<!-- CAMPUS SOCIETIES PAGE -->
+
+<section class="campus-page" id="campusPage" style="display: none;">
+
+    <div class="campus-header">
+        <div>
+            <h1>Societies & Communities</h1>
+            <p>Discover societies, explore interests and participate in campus activities.</p>
+        </div>
+
+        <button class="create-society-btn" id="createSocietyBtn">
+            <i data-lucide="plus"></i>
+            Create Society
+        </button>
+    </div>
+
+    <!-- SEARCH -->
+
+    <div class="society-search">
+        <i data-lucide="search"></i>
+        <input
+            type="text"
+            id="societySearch"
+            placeholder="Search societies..."
+        >
+    </div>
+
+    <!-- CATEGORIES -->
+
+    <div class="society-categories">
+
+        <button class="society-category active" data-category="all">
+            All
+        </button>
+
+        <button class="society-category" data-category="Academics">
+            Academics
+        </button>
+
+        <button class="society-category" data-category="Technology">
+            Technology
+        </button>
+
+        <button class="society-category" data-category="Business">
+            Business
+        </button>
+
+        <button class="society-category" data-category="Sports">
+            Sports
+        </button>
+
+        <button class="society-category" data-category="Arts">
+            Arts
+        </button>
+
+        <button class="society-category" data-category="Cultural">
+            Cultural
+        </button>
+
+    </div>
+
+    <!-- SOCIETY TABS -->
+
+    <div class="society-tabs">
+
+        <button class="society-tab active" data-tab="explore">
+            Explore Societies
+        </button>
+
+        <button class="society-tab" data-tab="my-societies">
+            My Societies
+        </button>
+
+        <button class="society-tab" data-tab="my-requests">
+            My Requests
+        </button>
+
+        <button class="society-tab" data-tab="manage">
+            Manage Societies
+        </button>
+
+    </div>
+
+    <!-- EXPLORE SOCIETIES -->
+
+    <div class="society-section" id="exploreSocietiesSection">
+
+        <div class="societies-grid" id="societiesGrid"></div>
+
+        <div class="society-empty-state" id="societiesEmptyState"
+             style="display: none;">
+
+            <i data-lucide="users"></i>
+            <h3>No societies found</h3>
+            <p>Try another search or category.</p>
+
+        </div>
+
+    </div>
+
+    <!-- MY SOCIETIES -->
+
+    <div class="society-section" id="mySocietiesSection"
+         style="display: none;">
+
+        <div class="my-societies-grid" id="mySocietiesGrid"></div>
+
+        <div class="society-empty-state" id="mySocietiesEmptyState"
+             style="display: none;">
+
+            <i data-lucide="users"></i>
+            <h3>You haven't joined any societies</h3>
+            <p>Explore societies at your college and request to join.</p>
+
+        </div>
+
+    </div>
+
+    <!-- MY REQUESTS -->
+
+    <div class="society-section" id="mySocietyRequestsSection"
+         style="display: none;">
+
+        <div class="society-requests-list" id="mySocietyRequestsList"></div>
+
+        <div class="society-empty-state" id="mySocietyRequestsEmptyState"
+             style="display: none;">
+
+            <i data-lucide="inbox"></i>
+            <h3>No pending requests</h3>
+            <p>Your society join requests will appear here.</p>
+
+        </div>
+
+    </div>
+
+    <!-- MANAGE SOCIETIES -->
+
+    <div class="society-section" id="manageSocietiesSection" style="display: none;">
+    <div class="manage-societies-list" id="manageSocietiesList"></div>
+
+    <div class="society-empty-state" id="manageSocietiesEmptyState"
+         style="display: none;">
+        <i data-lucide="shield-check"></i>
+        <h3>No societies to manage</h3>
+        <p>Societies you lead will appear here.</p>
+    </div>
+</div>
+
+</section>
+
+<!-- MATCHING PAGE -->
+
+<section class="matching-page" id="matchingPage" style="display: none;">
+
+    <div class="matching-header">
+
+        <div>
+            <h1>Discover People</h1>
+            <p>Find students who share your interests.</p>
+        </div>
+
+    </div>
+
+    <!-- MATCHING TABS -->
+
+    <div class="matching-tabs">
+
+    <button class="matching-tab active" data-tab="discover">
+        Discover
+    </button>
+
+    <button class="matching-tab" data-tab="matches">
+        My Connections
+        <span id="matchCount">0</span>
+    </button>
+
+    <button class="matching-tab" data-tab="requests">
+        Requests
+        <span id="requestCount">0</span>
+    </button>
+
+</div>
+
+    <!-- DISCOVER SECTION -->
+
+    <div id="discoverSection">
+
+        <div class="matching-filters">
+
+            <input
+                type="text"
+                id="studentSearch"
+                placeholder="Search students..."
+            >
+
+            <select id="collegeFilter">
+                <option value="all">All Colleges</option>
+            </select>
+
+        </div>
+
+        <div class="student-discovery-grid" id="studentDiscoveryGrid">
+        </div>
+
+        <div id="noStudentsFound" class="matching-empty-state" style="display:none;">
+            <h3>No students found</h3>
+            <p>Try changing your search or filters.</p>
+        </div>
+
+    </div>
+
+    <!-- MATCHES SECTION -->
+
+    <div id="matchesSection" style="display:none;">
+
+        <div class="matches-grid" id="matchesGrid">
+        </div>
+
+        <div id="noMatchesFound" class="matching-empty-state">
+            <h3>No matches yet</h3>
+            <p>Mutual interest will appear here.</p>
+        </div>
+
+    </div>
+
+    <!-- INCOMING REQUESTS SECTION -->
+
+<div id="requestsSection" style="display: none;">
+
+    <div class="requests-grid" id="requestsGrid"></div>
+
+    <div class="matching-empty-state" id="noRequestsFound">
+        <h3>No pending requests</h3>
+        <p>Connection requests from other verified students will appear here.</p>
+    </div>
+
+</div>
+
+<!-- CONNECTION RECOMMENDATIONS -->
+         <div class="recommendations-section">
+            <div class="recommendations-header">
+    <div>
+        <h2>People You May Know</h2>
+        <p>Students with shared interests and college connections.</p>
+    </div>
+
+    <button type="button" id="refreshRecommendations">
+        <i data-lucide="refresh-cw"></i>
+        Refresh
+    </button>
+</div>
+
+<div class="recommendations-grid" id="recommendationsGrid"></div>
+
+<div
+    class="matching-empty-state"
+    id="noRecommendationsFound"
+    style="display: none;"
+>
+    <h3>No recommendations available</h3>
+    <p>Check back later for new students.</p>
+</div>
+
+</div>
+
+</section>
+
+            <!-- EXPLORE PAGE -->
+<section class="explore-page" id="explorePage" style="display: none;">
+
+    <div class="explore-header">
+        <h1>Explore</h1>
+        <p>Discover what's happening across your campus.</p>
+    </div>
+
+    <!--Explore Search Bar-->
+    <div class="explore-search">
+        <i data-lucide="search"></i>
+        <input type="text" id="exploreSearch" placeholder="Search students, posts or topics...">
+    </div>
+
+
+    <!-- Categories -->
+    <div class="explore-topics">
+
+        <button class="topic-btn active" data-topic="all">All</button>
+        <button class="topic-btn" data-topic="events">Events</button>
+        <button class="topic-btn" data-topic="academics">Academics</button>
+        <button class="topic-btn" data-topic="sports">Sports</button>
+        <button class="topic-btn" data-topic="technology">Technology</button>
+        <button class="topic-btn" data-topic="campus">Campus Life</button>
+
+    </div>
+
+    <!-- Search Results -->
+    <div class="explore-results" id="exploreResults"></div>
+
+    <div class="no-results" id="noResults" style="display: none;">
+        <i data-lucide="search-x"></i>
+        <h3>No results found</h3>
+        <p>Try searching for something else.</p>
+    </div>
+
+</section>
+
+<!-- NOTIFICATIONS PAGE -->
+<section class="notifications-page" id="notificationsPage" style="display: none;">
+
+    <div class="notifications-header">
+        <div>
+            <h1>Notifications</h1>
+            <p>Stay updated with your campus activity.</p>
+        </div>
+
+        <button type="button" id="markAllNotificationsRead">
+            Mark all as read
+        </button>
+    </div>
+
+    <div class="notifications-list" id="notificationsList">
+        <p>Loading notifications...</p>
+    </div>
+
+</section>
+
+<!-- SAVED POSTS PAGE -->
+
+<section class="saved-page" id="savedPage" style="display: none;">
+
+    <div class="saved-header">
+        <h1>Saved Posts</h1>
+        <p>Posts you've bookmarked for later.</p>
+    </div>
+
+    <div class="saved-posts-grid" id="savedPostsContainer"></div>
+
+    <div class="saved-empty-state" id="savedEmptyState">
+
+        <i data-lucide="bookmark"></i>
+
+        <h3>No saved posts yet</h3>
+
+        <p>Save posts you like and find them here later.</p>
+
+    </div>
+
+</section>
+
+<!-- PROFILE PAGE -->
+<section class="profile-page" id="profilePage" style="display: none;">
+
+    <div class="profile-cover" id="profileCover">
+
+    <button
+        type="button"
+        class="edit-cover-btn"
+        id="editCoverBtn"
+    >
+        <i data-lucide="camera"></i>
+        Edit Cover
+    </button>
+
+    <button
+    type="button"
+    class="remove-cover-btn"
+    id="removeCoverBtn"
+>
+    <i data-lucide="trash-2"></i>
+    Remove Cover
+</button>
+
+    <input
+        type="file"
+        id="coverInput"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+    >
+
+</div>
+
+    <div class="profile-main">
+
+        <div class="profile-top">
+
+            <div class="profile-avatar-wrapper">
+    <img
+        src="https://i.pravatar.cc/150?img=12"
+        alt="Profile picture"
+        id="profileAvatar"
+        class="profile-avatar"
+    ><button class="edit-avatar-btn" id="editAvatarBtn" title="Change profile picture">
+    <i data-lucide="camera"></i>
+</button>
+
+<input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
+
+</div>
+
+            <button class="edit-profile-btn" id="editProfileBtn">
+                <i data-lucide="edit-3"></i>
+                Edit Profile
+            </button>
+
+        </div>
+
+        <div class="profile-information">
+
+            <h1 id="profileName">Vikash Singh</h1>
+
+            <p class="profile-username">@vikash.singh</p>
+
+            <p class="profile-bio" id="profileBio">
+                Exploring college life, technology and new opportunities.
+            </p>
+
+            <div class="profile-college">
+                <i data-lucide="graduation-cap"></i>
+                <span id="profileCollege">Delhi University</span>
+            </div>
+
+            <!-- PROFILE INTERESTS -->
+<div class="profile-interests-section">
+    <h3>My Interests</h3>
+
+    <div class="profile-interests-list" id="profileInterestsList">
+        <p class="interests-empty">No interests added yet.</p>
+    </div>
+</div>
+
+            <div class="profile-stats">
+
+    <div>
+        <strong id="profilePostCount">0</strong>
+        <span>Posts</span>
+    </div>
+
+    <div class="profile-stat-clickable" id="openFollowers">
+        <strong id="profileFollowersCount">0</strong>
+        <span>Followers</span>
+    </div>
+
+    <div class="profile-stat-clickable" id="openFollowing">
+        <strong id="profileFollowingCount">0</strong>
+        <span>Following</span>
+    </div>
+
+</div>
+
+        </div>
+
+
+        <!-- COLLEGE VERIFICATION SECTION -->
+
+        <div class="college-verification-section">
+
+            <div class="college-verification-header">
+                <div>
+                    <h2>College Verification</h2>
+                    <p>Verify your college to unlock messaging and matching.</p>
+                </div>
+
+                <span id="collegeVerificationStatus" class="verification-status">
+                    Not Started
+                </span>
+            </div>
+
+            <div id="collegeVerificationForm">
+
+                <div class="auth-field">
+                    <label for="verificationCollege">Select Your College</label>
+
+                    <select id="verificationCollege" required>
+                        <option value="">Loading colleges...</option>
+                    </select>
+                </div>
+
+                <div class="auth-field">
+                    <label for="collegeVerificationEmail">
+                        Official College Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="collegeVerificationEmail"
+                        placeholder="Enter your college email"
+                        required
+                    >
+                </div>
+
+                <button
+                    type="button"
+                    id="requestCollegeOtp"
+                    class="auth-button"
+                >
+                    Send Verification OTP
+                </button>
+
+                <div id="collegeOtpSection" style="display: none;">
+
+                    <div class="auth-field">
+                        <label for="collegeVerificationOtp">Enter OTP</label>
+
+                        <input
+                            type="text"
+                            id="collegeVerificationOtp"
+                            maxlength="6"
+                            inputmode="numeric"
+                            placeholder="Enter six-digit OTP"
+                        >
+                    </div>
+
+                    <button
+                        type="button"
+                        id="verifyCollegeOtp"
+                        class="auth-button"
+                    >
+                        Verify College Email
+                    </button>
+
+                    <button
+                        type="button"
+                        id="resendCollegeOtp"
+                        class="auth-button"
+                    >
+                        Resend OTP
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p id="collegeVerificationMessage"></p>
+
+        </div>
+
+        <div class="profile-posts-section">
+
+            <div class="profile-posts-heading">
+                <i data-lucide="grid-3x3"></i>
+                <h2>My Posts</h2>
+            </div>
+
+            <div class="profile-posts-grid" id="profilePostsGrid"></div>
+
+            <div class="profile-empty-state" id="profileEmptyState">
+                <i data-lucide="image"></i>
+                <h3>No posts yet</h3>
+                <p>Your published posts will appear here.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- PUBLIC PROFILE PAGE -->
+
+<section class="profile-page" id="publicProfilePage" style="display: none;">
+
+    <button type="button" id="backToPreviousPage" class="back-profile-btn">
+        <i data-lucide="arrow-left"></i>
+        Back
+    </button>
+
+    <div class="profile-cover" id="publicProfileCover"></div>
+
+    <div class="profile-main">
+
+        <div class="profile-top">
+
+            <div class="profile-avatar-wrapper">
+                <img
+                    src="https://i.pravatar.cc/150"
+                    alt="Profile picture"
+                    id="publicProfileAvatar"
+                    class="profile-avatar"
+                >
+            </div>
+
+            <div class="public-profile-actions">
+
+    <button
+        type="button"
+        id="publicFollowButton"
+        class="post-follow-button"
+        style="display: none;"
+    >
+        Follow
+    </button>
+
+<button
+    type="button"
+    id="publicConnectionButton"
+    class="post-follow-button"
+>
+    Connect
+</button>
+
+    <button
+        type="button"
+        id="publicMessageButton"
+        class="post-follow-button"
+    >
+        Message
+    </button>
+
+</div>
+
+        </div>
+
+        <div class="profile-information">
+
+            <h1 id="publicProfileName">Student Name</h1>
+
+            <p class="profile-bio" id="publicProfileBio"></p>
+
+            <div class="profile-college">
+                <i data-lucide="graduation-cap"></i>
+                <span id="publicProfileCollege"></span>
+            </div>
+
+            <div class="profile-interests-section">
+                <h3>Interests</h3>
+                <div class="profile-interests-list" id="publicProfileInterests"></div>
+            </div>
+
+            <div class="profile-stats">
+
+                <div>
+                    <strong id="publicProfilePostCount">0</strong>
+                    <span>Posts</span>
+                </div>
+
+                <div>
+                    <strong id="publicProfileFollowersCount">0</strong>
+                    <span>Followers</span>
+                </div>
+
+                <div>
+                    <strong id="publicProfileFollowingCount">0</strong>
+                    <span>Following</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="profile-posts-section">
+
+            <div class="profile-posts-heading">
+                <i data-lucide="grid-3x3"></i>
+                <h2>Posts</h2>
+            </div>
+
+            <div class="profile-posts-grid" id="publicProfilePostsGrid"></div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOLLOWERS / FOLLOWING MODAL -->
+
+<div class="follow-modal-overlay" id="followModal">
+
+    <div class="follow-modal">
+
+        <div class="follow-modal-header">
+            <h2 id="followModalTitle">Followers</h2>
+
+            <button type="button" id="closeFollowModal">
+                &times;
+            </button>
+        </div>
+
+        <div class="follow-modal-tabs">
+
+            <button
+                type="button"
+                class="follow-modal-tab active"
+                id="followersTab"
+            >
+                Followers
+            </button>
+
+            <button
+                type="button"
+                class="follow-modal-tab"
+                id="followingTab"
+            >
+                Following
+            </button>
+
+        </div>
+
+        <div class="follow-list" id="followList">
+            <p>Loading...</p>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- CHAT PAGE --><section class="chat-page" id="chatPage" style="display: none;">
+    <div class="chat-layout">
+
+    <!-- CONVERSATION SIDEBAR -->
+
+    <aside class="chat-sidebar">
+
+        <div class="chat-sidebar-header">
+    <h1>Messages</h1>
+
+    <div class="chat-header-actions">
+        <button type="button" id="newChatBtn" title="New chat">
+            <i data-lucide="plus"></i>
+        </button>
+
+        <button type="button" id="refreshChatsBtn" title="Refresh chats">
+            <i data-lucide="refresh-cw"></i>
+        </button>
+    </div>
+</div>
+
+        <div class="chat-search">
+            <i data-lucide="search"></i>
+            <input
+                type="text"
+                id="chatSearch"
+                placeholder="Search conversations..."
+            >
+        </div>
+
+        <!-- CHAT CATEGORY TABS -->
+<div class="chat-category-tabs">
+
+    <button type="button" class="chat-category-tab active"
+        data-chat-category="regular">
+        <i data-lucide="message-circle"></i>
+        Regular Chats
+    </button>
+
+    <button type="button" class="chat-category-tab"
+        data-chat-category="society">
+        <i data-lucide="users"></i>
+        Society Chats
+    </button>
+
+</div>
+
+<!-- SOCIETY CONVERSATIONS -->
+<div class="society-conversation-list"
+     id="societyConversationList"
+     style="display: none;">
+
+    <div class="chat-empty-state">
+        <i data-lucide="users"></i>
+        <h3>No society chats</h3>
+        <p>Your approved society chats will appear here.</p>
+    </div>
+
+</div>
+
+        <div class="chat-conversation-list" id="chatConversationList">
+
+            <div class="chat-empty-state">
+                <i data-lucide="messages-square"></i>
+                <h3>No conversations yet</h3>
+                <p>Your conversations will appear here.</p>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- ACTIVE CHAT -->
+
+    <section class="chat-main" id="chatMain">
+
+        <div class="chat-welcome" id="chatWelcome">
+            <i data-lucide="message-circle"></i>
+            <h2>Your messages</h2>
+            <p>Select a conversation to start chatting.</p>
+        </div>
+
+        <div class="active-chat" id="activeChat" style="display: none;">
+
+            <header class="active-chat-header">
+
+    <div class="active-chat-header-left">
+        <button type="button" id="backToChatsBtn" class="back-to-chats">
+            <i data-lucide="arrow-left"></i>
+        </button>
+
+        <div class="active-chat-user">
+
+    <div class="chat-avatar" id="activeChatAvatar">
+        U
+    </div>
+
+    <div class="active-chat-user-info">
+        <h3 id="activeChatName">Student</h3>
+        <span id="activeChatStatus">Campus Life</span>
+    </div>
+
+</div>
+    </div>
+
+    <button type="button" id="chatOptionsBtn" title="Conversation options">
+        <i data-lucide="more-vertical"></i>
+    </button>
+
+</header>
+
+            <div class="chat-messages" id="chatMessages">
+
+                <div class="chat-message-placeholder">
+                    Loading messages...
+                </div>
+
+            </div>
+
+            <form class="chat-message-form" id="chatMessageForm">
+
+                <input
+                    type="text"
+                    id="chatMessageInput"
+                    placeholder="Write a message..."
+                    maxlength="5000"
+                    autocomplete="off"
+                    required
+                >
+
+                <button type="submit" id="sendChatMessageBtn">
+                    <i data-lucide="send"></i>
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+</div>
+
+</section>
+
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal" id="editProfileModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Edit Profile</h2>
+            <button type="button" id="closeEditProfile">&times;</button>
+        </div>
+
+        <form id="editProfileForm">
+            <div class="auth-field">
+    <label for="editName">Full Name</label>
+    <input type="text" id="editName" readonly>
+</div>
+
+<div class="auth-field">
+    <label for="editEmail">Email</label>
+    <input type="email" id="editEmail" readonly>
+</div>
+
+<div class="auth-field">
+    <label for="editBio">Bio</label>
+    <textarea id="editBio" maxlength="500" rows="3"></textarea>
+</div>
+
+<div class="auth-field">
+    <label for="editCourse">Course</label>
+    <input type="text" id="editCourse" maxlength="100">
+</div>
+
+<div class="auth-field">
+    <label for="editGraduationYear">Graduation Year</label>
+    <input type="number" id="editGraduationYear" min="2020" max="2100">
+</div>
+
+<!-- EDIT PROFILE INTERESTS -->
+
+<div class="auth-field">
+    <label>My Interests</label>
+
+    <div id="editInterestsList" class="edit-interests-list">
+        <!-- Interests will load here -->
+    </div>
+
+    <div class="add-interest-input">
+        <input
+            type="text"
+            id="newInterestInput"
+            maxlength="30"
+            placeholder="Enter an interest..."
+        >
+
+        <button type="button" id="addInterestBtn">
+            Add
+        </button>
+    </div>
+
+    <small>You can add up to 20 interests.</small>
+</div>
+
+<button
+    type="button"
+    id="removeAvatarBtn"
+    class="edit-profile-remove-image-btn"
+>
+    <i data-lucide="trash-2"></i>
+    Remove Profile Picture
+</button>
+
+<button type="submit" class="auth-button">
+    Save Changes
+</button>
+
+</form>
+    </div>
+    </div>
+
+<!-- INSTAGRAM STYLE POST VIEWER PAGE -->
+
+<section class="post-viewer-page" id="postViewerPage" hidden>
+
+    <div class="post-viewer-header">
+        <button type="button" id="postViewerBackBtn">
+            <i data-lucide="arrow-left"></i>
+        </button>
+
+        <h2>Posts</h2>
+    </div>
+
+    <div class="post-viewer-feed" id="postViewerFeed">
+    <!-- Posts will be dynamically loaded here -->
+</div>
+
+<!-- POST COMMENTS MODAL -->
+<div class="post-comments-overlay" id="postCommentsOverlay" hidden>
+
+    <div class="post-comments-modal">
+
+        <div class="post-comments-header">
+            <h3>Comments</h3>
+            <button type="button" id="closePostComments">&times;</button>
+        </div>
+
+        <div class="post-comments-list" id="postCommentsList">
+            <p>Loading comments...</p>
+        </div>
+
+        <form id="postCommentForm">
+            <input
+                type="text"
+                id="postCommentInput"
+                placeholder="Write a comment..."
+                maxlength="1000"
+                required
+            >
+
+            <button type="submit" id="submitPostComment">
+                Send
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+</section>
+
+<!-- REELS / VIDEO SCROLLING PAGE -->
+<section id="reelsPage" class="reels-page" hidden>
+
+    <header class="reels-header">
+        <button type="button" id="reelsBackBtn">
+            <i data-lucide="arrow-left"></i>
+        </button>
+
+        <h2>Reels</h2>
+    </header>
+
+    <div id="reelsFeed" class="reels-feed">
+        <!-- Videos will load here -->
+    </div>
+
+</section>
+
+<!-- REELS COMMENTS OVERLAY -->
+<div class="reel-comments-overlay" id="reelCommentsOverlay" hidden>
+
+    <div class="reel-comments-panel">
+
+        <div class="reel-comments-header">
+            <h3>Comments</h3>
+            <button type="button" id="closeReelComments">&times;</button>
+        </div>
+
+        <div class="reel-comments-list" id="reelCommentsList">
+            <p>Loading comments...</p>
+        </div>
+
+        <form id="reelCommentForm">
+            <input
+                type="text"
+                id="reelCommentInput"
+                placeholder="Write a comment..."
+                maxlength="1000"
+                required
+            >
+
+            <button type="submit" id="submitReelComment">
+                Send
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+        </main>
+
+    </div>
+
+    <!-- PRIVATE SOCIETY CHAT MODAL -->
+
+<div class="society-chat-overlay" id="societyChatModal">
+
+    <div class="society-chat-modal">
+
+        <div class="society-chat-header">
+            <div>
+                <h2 id="societyChatTitle">Society Chat</h2>
+                <p>Private members group</p>
+            </div>
+
+            <button type="button" id="closeSocietyChat">&times;</button>
+        </div>
+
+        <div class="society-chat-messages" id="societyChatMessages">
+            <p class="society-chat-placeholder">Select a society to view messages.</p>
+        </div>
+
+        <form id="societyChatForm" class="society-chat-form">
+            <input
+                type="text"
+                id="societyChatInput"
+                placeholder="Write a message..."
+                maxlength="5000"
+                autocomplete="off"
+                required
+            >
+
+            <button type="submit" id="sendSocietyMessageBtn">
+                <i data-lucide="send"></i>
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+    <!-- CREATE SOCIETY MODAL -->
+
+<div class="society-modal-overlay" id="createSocietyModal">
+
+    <div class="society-modal">
+
+        <div class="society-modal-header">
+            <h2>Create a Society</h2>
+            <button type="button" id="closeSocietyModal">&times;</button>
+        </div>
+
+        <form id="createSocietyForm">
+
+            <div class="society-form-field">
+                <label for="societyName">Society Name</label>
+                <input
+                    type="text"
+                    id="societyName"
+                    maxlength="50"
+                    placeholder="e.g. Campus Technology Society"
+                    required
+                >
+            </div>
+
+            <div class="society-form-field">
+                <label for="societyDescription">Description</label>
+                <textarea
+                    id="societyDescription"
+                    maxlength="500"
+                    rows="4"
+                    placeholder="Describe your society..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="society-form-field">
+                <label for="societyCategory">Category</label>
+                <select id="societyCategory" required>
+                    <option value="">Select category</option>
+                    <option value="Academics">Academics</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Business">Business</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Arts">Arts</option>
+                    <option value="Cultural">Cultural</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-society-btn">
+                Create Society
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+    <!-- CREATE POST MODAL -->
+
+<div class="modal-overlay" id="createPostModal">
+
+    <div class="create-post-modal">
+
+        <div class="modal-header">
+            <h2>Create Post</h2>
+
+            <button class="modal-close" id="closePostModal">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="createPostForm">
+
+            <div class="modal-user">
+                <div class="user-avatar">V</div>
+
+                <div>
+                    <h4>Your Profile</h4>
+                    <p>Campus Community</p>
+                </div>
+            </div>
+
+            <textarea
+                id="postCaption"
+                placeholder="What's happening on your campus?"
+                maxlength="1000"
+                required
+            ></textarea>
+
+            <div class="image-preview" id="imagePreview">
+
+    <img id="previewImage" src="" alt="Selected post preview">
+
+    <video
+        id="previewVideo"
+        controls
+        playsinline
+        style="display: none;"
+    ></video>
+
+    <button type="button" id="removeImage">
+        Remove media
+    </button>
+
+</div>
+
+            <label for="postImage" class="image-upload-btn">
+    <i data-lucide="image-plus"></i>
+    Add Photo / Video
+</label>
+
+<input
+    type="file"
+    id="postImage"
+    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+    hidden
+>
+
+<!-- ADD MUSIC TO IMAGE POST -->
+<div class="post-music-section" id="postMusicSection" hidden>
+
+    <button type="button" id="addPostMusicBtn" class="add-post-music-btn">
+        <i data-lucide="music"></i>
+        Add Music
+    </button>
+
+    <div class="post-music-picker" id="postMusicPicker" hidden>
+
+        <input
+            type="search"
+            id="postMusicSearch"
+            placeholder="Search songs or artists..."
+            autocomplete="off"
+        >
+
+        <div id="postMusicResults" class="post-music-results">
+            <p>Search for music to see results.</p>
+        </div>
+
+    </div>
+
+    <div class="selected-post-music" id="selectedPostMusic" hidden>
+
+        <div>
+            <strong id="selectedMusicTitle"></strong>
+            <p id="selectedMusicArtist"></p>
+        </div>
+
+        <button type="button" id="removePostMusicBtn">
+            Remove
+        </button>
+
+    </div>
+
+</div>
+
+            <div class="modal-footer">
+                <span id="captionCount">0 / 1000</span>
+
+                <button type="submit" id="publishPostBtn">
+                    Publish
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+
+<!-- POST DETAILS MODAL -->
+
+<div class="modal-overlay" id="postDetailsModal">
+
+    <div class="post-details-modal">
+
+        <!-- Header -->
+        <div class="modal-header">
+            <h2>Post</h2>
+
+            <button class="modal-close" id="closePostDetails">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <!-- Post Details -->
+        <div class="post-details-content" id="postDetailsContent">
+
+            <!-- Content will be generated using JavaScript -->
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- CREATE STORY MODAL -->
+
+<div class="story-create-overlay" id="storyCreateModal">
+
+    <div class="story-create-modal">
+
+        <div class="story-modal-header">
+
+            <h2>Create Story</h2>
+
+            <button type="button" id="closeStoryModal">
+                &times;
+            </button>
+
+        </div>
+
+        <form id="storyForm">
+
+            <div class="story-upload-area" id="storyUploadArea">
+    <i data-lucide="image-plus"></i>
+    <h3>Select a Photo or Video</h3>
+    <p>Choose an image or video to share with your campus.</p>
+
+    <label for="storyImage" class="story-upload-btn">
+        Choose Media
+    </label>
+</div>
+
+<input
+    type="file"
+    id="storyImage"
+    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+    hidden
+>
+
+<div class="story-image-preview" id="storyImagePreview">
+    <img id="storyPreviewImg" src="" alt="Story preview">
+
+    <video
+        id="storyPreviewVideo"
+        controls
+        playsinline
+        style="display: none;"
+    ></video>
+</div>
+
+            <input
+                type="file"
+                id="storyImage"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+            >
+
+            <div class="story-image-preview" id="storyImagePreview">
+
+                <img id="storyPreviewImg" src="" alt="Story preview">
+
+            </div>
+
+            <div class="story-caption-field">
+
+                <textarea
+                    id="storyCaption"
+                    placeholder="Add a caption..."
+                    maxlength="150"
+                ></textarea>
+
+            </div>
+
+            <button type="submit" class="publish-story-btn">
+                Share Story
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- STORY VIEWER -->
+
+<div class="story-viewer-overlay" id="storyViewer">
+
+    <div class="story-viewer">
+
+        <div class="story-progress-container" id="storyProgress"></div>
+
+        <div class="story-viewer-header">
+
+            <div class="story-viewer-user">
+
+                <div class="story-viewer-avatar" id="viewerAvatar">
+                    A
+                </div>
+
+                <div>
+                    <strong id="viewerName">Aarav</strong>
+                    <small id="viewerTime">Just now</small>
+                </div>
+
+            </div>
+
+            <button
+    type="button"
+    id="storyViewsBtn"
+    class="story-views-btn"
+    style="display: none;"
+>
+    <i data-lucide="eye"></i>
+    <span id="storyViewsCount">0</span>
+</button>
+
+            <button type="button" id="closeStoryViewer">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="story-views-panel" id="storyViewsPanel" style="display: none;">
+    
+<div class="story-views-panel-header">
+    <strong>Story activity</strong>
+    <button type="button" id="closeStoryViews">&times;</button>
+</div>
+
+<div class="story-activity-section">
+    <strong>Liked by</strong>
+    <div class="story-likers-list" id="storyLikersList">
+        Loading...
+    </div>
+</div>
+
+<div class="story-activity-section">
+    <strong>Viewed by</strong>
+    <div class="story-views-list" id="storyViewsList"></div>
+</div>
+
+</div>
+
+        <div class="story-viewer-content">
+
+            <button class="story-navigation prev" id="previousStory">
+                <i data-lucide="chevron-left"></i>
+            </button>
+
+            <img
+    id="viewerImage"
+    src=""
+    alt="Campus story"
+>
+
+<video
+    id="viewerVideo"
+    controls
+    playsinline
+    preload="metadata"
+    style="display: none;"
+></video>
+
+            <button class="story-navigation next" id="nextStory">
+                <i data-lucide="chevron-right"></i>
+            </button>
+
+            <div class="story-viewer-caption" id="viewerCaption">
+
+            </div>
+
+            <button type="button" id="storyLikeBtn" class="story-like-btn">
+    <i data-lucide="heart"></i>
+    <span id="storyLikeCount">0</span>
+</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<nav class="mobile-bottom-nav">
+
+    <a href="#" class="mobile-nav-link active" data-page="home">
+        <i data-lucide="home"></i>
+        <span>Home</span>
+    </a>
+
+    <a href="#" class="mobile-nav-link" data-page="chat">
+    <i data-lucide="message-circle"></i>
+    <span>Chats</span>
+    <span class="unread-chat-badge" id="mobileUnreadChatBadge" style="display: none;">0</span>
+</a>
+</a>
+
+    <a href="#" class="mobile-nav-link" data-page="explore">
+        <i data-lucide="compass"></i>
+        <span>Explore</span>
+    </a>
+
+    <button class="mobile-create-btn" id="mobileCreatePostBtn">
+        <i data-lucide="plus"></i>
+    </button>
+
+    <a href="#" class="mobile-nav-link" data-page="campus">
+        <i data-lucide="users"></i>
+        <span>Campus</span>
+    </a>
+
+    <a href="#" class="mobile-nav-link" data-page="matching">
+        <i data-lucide="heart"></i>
+        <span>Discover</span>
+    </a>
+
+    <a href="#" class="mobile-nav-link" data-page="profile">
+        <i data-lucide="user-round"></i>
+        <span>Profile</span>
+    </a>
+
+</nav>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/avatar.js"></script>
+    <script src="js/posts.js"></script>
+    <script src="js/explore.js"></script>
+    <script src="js/post-viewer.js"></script>
+    <script src="js/reels.js"></script>
+    <script src="js/stories.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/communities.js"></script>
+    <script src="http://localhost:5000/socket.io/socket.io.js"></script>
+    <script src="js/chat.js"></script>
+    <script src="js/notifications.js"></script>
+    <script src="js/matching.js"></script>
+    <script src="js/follows.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    
+
+
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Campus Life</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+
+<body>
+
+<div class="auth-page">
+
+    <div class="auth-left">
+        <div class="auth-brand">Campus<span>Life</span></div>
+
+        <h1>Be Part of<br>Your Campus Story.</h1>
+
+        <p>
+            Create your account, discover campus
+            communities and share experiences
+            with fellow students.
+        </p>
+    </div>
+
+    <div class="auth-right">
+
+        <div class="auth-card">
+
+            <h2>Create Account</h2>
+
+            <p class="auth-subtitle">
+                Join the Campus Life community.
+            </p>
+
+            <div id="authMessage" class="auth-message"></div>
+
+            <form id="registerForm" class="auth-form">
+
+                <div class="auth-field">
+                    <label for="fullName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="fullName"
+                        placeholder="Enter your full name"
+                        required
+                        maxlength="80"
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="registerEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="registerEmail"
+                        placeholder="Enter your email"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="dateOfBirth">Date of Birth</label>
+
+                    <input
+                        type="date"
+                        id="dateOfBirth"
+                        required
+                    >
+                </div>
+
+                <div class="auth-field">
+    <label for="collegeId">Select Your College</label>
+
+    <select id="collegeId" required>
+        <option value="">Loading colleges...</option>
+    </select>
+
+    <small style="color: var(--text-secondary);">
+        Select your college from the list.
+    </small>
+</div>
+
+                <div class="auth-field">
+    <label for="collegeIdCard">Upload College ID Card</label>
+
+    <input
+        type="file"
+        id="collegeIdCard"
+        accept="image/jpeg,image/png,application/pdf"
+        required
+    >
+
+    <small style="color: var(--text-secondary);">
+        Accepted formats: JPG, PNG, PDF. Maximum size: 5 MB.
+    </small>
+
+    <div id="collegeIdPreview"></div>
+</div>
+
+                <div class="auth-field">
+                    <label for="registerPassword">Password</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="registerPassword"
+                            placeholder="Create a password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="registerPassword"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+                </div>
+
+                <div class="auth-field">
+                    <label for="confirmPassword">Confirm Password</label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            placeholder="Confirm your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            data-target="confirmPassword"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+                </div>
+
+                <label class="auth-checkbox">
+                    <input type="checkbox" id="termsAccepted" required>
+                    I agree to the Terms and Privacy Policy.
+                </label>
+
+                <button type="submit" class="auth-button">
+                    Create Account
+                </button>
+
+            </form>
+
+            <!-- EMAIL OTP VERIFICATION -->
+<div id="otpSection" style="display: none;">
+
+    <h2>Verify Your Email</h2>
+
+    <p class="auth-subtitle">
+        Enter the six-digit verification code sent to your email.
+    </p>
+
+    <div class="auth-field">
+        <label for="emailOtp">Verification Code</label>
+
+        <input
+            type="text"
+            id="emailOtp"
+            placeholder="Enter 6-digit OTP"
+            maxlength="6"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+        >
+    </div>
+
+    <button type="button" id="verifyOtpButton" class="auth-button">
+        Verify Email
+    </button>
+
+    <button
+        type="button"
+        id="resendOtpButton"
+        class="auth-button"
+        style="margin-top: 10px;"
+    >
+        Resend OTP
+    </button>
+
+    <p id="otpTimer" class="auth-subtitle">
+        OTP expires in 5 minutes.
+    </p>
+
+</div>
+
+            <div class="auth-switch">
+                Already have an account?
+                <a href="login.html">Login</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="../js/config.js"></script>
+<script src="../js/auth.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* MOBILE BOTTOM NAVIGATION */
+
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    body {
+        padding-bottom: 75px;
+    }
+
+    .mobile-bottom-nav {
+        display: flex;
+
+        position: fixed;
+        bottom: 0;
+        left: 0;
+
+        width: 100%;
+        height: 70px;
+
+        background: white;
+        border-top: 1px solid var(--border);
+
+        justify-content: space-around;
+        align-items: center;
+
+        z-index: 200;
+    }
+
+    .mobile-nav-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+
+        color: var(--text-secondary);
+        font-size: 10px;
+    }
+
+    .mobile-nav-link i {
+        width: 21px;
+        height: 21px;
+    }
+
+    .mobile-nav-link.active {
+        color: var(--purple);
+    }
+
+    .mobile-create-btn {
+        width: 43px;
+        height: 43px;
+
+        border: none;
+        border-radius: 13px;
+
+        background: var(--purple);
+        color: white;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+}
