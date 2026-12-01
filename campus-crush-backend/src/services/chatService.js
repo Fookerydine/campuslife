@@ -1,5 +1,4 @@
 const prisma = require("../config/database");
-const chatArchivePrisma = require("../config/chatArchiveDatabase");
 const { createNotification } = require("./notificationService");
 
 const { getIO } = require("../config/socket");
@@ -151,62 +150,6 @@ if (messageType === "REEL" || messageType === "POST") {
                 createdAt: messageTime
             }
         });
-
-        try {
-            let archivedConversation =
-                await chatArchivePrisma.archivedConversation.findUnique({
-                    where: {
-                        operationalConversationId: conversation.id
-                    }
-                });
-
-            if (!archivedConversation) {
-                archivedConversation =
-                    await chatArchivePrisma.archivedConversation.create({
-                        data: {
-                            operationalConversationId: conversation.id,
-                            userOneId,
-                            userTwoId,
-                            userOneName:
-                                users.find(user => user.id === userOneId).name,
-                            userTwoName:
-                                users.find(user => user.id === userTwoId).name,
-                            createdAt: conversation.createdAt
-                        }
-                    });
-            }
-
-            await chatArchivePrisma.archivedMessage.upsert({
-                where: {
-                    operationalMessageId: message.id
-                },
-                update: {},
-                create: {
-    archivedConversationId: archivedConversation.id,
-    operationalMessageId: message.id,
-    senderId: sender,
-    receiverId: receiver,
-    senderName: senderUser.name,
-    receiverName: receiverUser.name,
-    content: cleanContent,
-    messageType,
-    sharedPostId,
-    createdAt: messageTime
-}
-            });
-
-        } catch (archiveError) {
-            try {
-                await prisma.message.delete({
-                    where: { id: message.id }
-                });
-            } catch (rollbackError) {
-                console.error("Message rollback failed:", rollbackError);
-            }
-
-            console.error("Message archive failed:", archiveError);
-            throw new Error("Message could not be archived. Please try again.");
-        }
 
 if (messageType === "REEL" || messageType === "POST") {
     await prisma.postShare.create({
@@ -589,35 +532,6 @@ async deleteConversationForEveryone(userId, otherUserId) {
             "This conversation cannot be deleted for everyone because at least one message is older than 24 hours."
         );
     }
-
-    const archivedConversation =
-        await chatArchivePrisma.archivedConversation.findUnique({
-            where: {
-                operationalConversationId: conversation.id
-            },
-            include: {
-                messages: {
-                    select: {
-                        id: true,
-                        operationalMessageId: true
-                    }
-                }
-            }
-        });
-
-    if (!archivedConversation) {
-        throw new Error("Archived conversation not found. Deletion cancelled.");
-    }
-
-    // Record the deletion request in Database B first.
-    await chatArchivePrisma.archiveDeletionLog.create({
-        data: {
-            archivedConversationId: archivedConversation.id,
-            requestedBy: user,
-            deletionType: "DELETE_FOR_EVERYONE",
-            deletedAt: now
-        }
-    });
 
     // Hide the conversation for both users in Database A.
     await prisma.conversation.update({
