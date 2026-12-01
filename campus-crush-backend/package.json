@@ -5,11 +5,12 @@
   "main": "src/server.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
-    "build": "prisma generate",
-    "test": "dotenv -e .env.test -- jest --runInBand"
-  },
+  "start": "node src/server.js",
+  "dev": "nodemon src/server.js",
+  "build": "prisma generate --schema=prisma/schema.prisma",
+  "postinstall": "prisma generate --schema=prisma/schema.prisma",
+  "test": "dotenv -e .env.test -- jest --runInBand"
+}
   "keywords": [
     "campus-crush",
     "social-network",
