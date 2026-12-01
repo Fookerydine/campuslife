@@ -1,0 +1,3 @@
+-- Restore the society foreign key expected by the Prisma schema.
+-- This migration is intended for databases where the constraint
+-- already exists, so do not execute this SQL blindly.

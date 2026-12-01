@@ -1,0 +1,454 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                         Int                   @id @default(autoincrement())
+  name                       String
+  email                      String                @unique
+  emailVerified              Boolean               @default(false)
+  emailVerificationOtpHash   String?
+  emailVerificationOtpExpiry DateTime?
+  passwordResetTokenHash     String?
+  passwordResetTokenExpiry   DateTime?
+  password                   String
+  dateOfBirth                DateTime              @db.Date
+  isAgeVerified              Boolean               @default(false)
+  ageVerifiedAt              DateTime?
+  isCollegeVerified          Boolean               @default(false)
+  collegeId                  Int?
+  role                       String                @default("USER")
+  isSuspended                Boolean               @default(false)
+  suspendedAt                DateTime?
+  suspensionsReason          String?               @db.Text
+  createdAt                  DateTime              @default(now())
+  updatedAt                  DateTime              @updatedAt
+  collegeVerifications       CollegeVerification[]
+  comments                   Comment[]
+  receivedConnectionRequests ConnectionRequest[]   @relation("ConnectionReceiver")
+  sentConnectionRequests     ConnectionRequest[]   @relation("ConnectionRequester")
+  conversationsAsUserOne     Conversation[]        @relation("ConversationUserOne")
+  conversationsAsUserTwo     Conversation[]        @relation("ConversationUserTwo")
+  following                  Follow[]              @relation("UserFollowing")
+  followers                  Follow[]              @relation("UserFollowers")
+  likes                      Like[]
+  receivedMessages           Message[]             @relation("MessageReceiver")
+  sentMessages               Message[]             @relation("MessageSender")
+  posts                      Post[]
+  postShares                 PostShare[]
+  profile                    Profile?
+  createdSocieties           Society[]             @relation("SocietyCreator")
+  societyMemberships         SocietyMembership[]
+  societyMessages            SocietyMessage[]
+  societyTeamMemberships     SocietyTeamMember[]
+  societyTeams               SocietyTeam[]
+  stories                    Story[]
+  storyLikes                 StoryLike[]
+  storyViews                 StoryView[]
+  userInterests              UserInterest[]
+  college                    College?              @relation(fields: [collegeId], references: [id])
+
+  @@index([collegeId], map: "users_collegeId_fkey")
+  @@map("users")
+}
+
+model College {
+  id            Int                   @id @default(autoincrement())
+  name          String
+  city          String
+  state         String
+  createdAt     DateTime              @default(now())
+  verifications CollegeVerification[]
+  societies     Society[]
+  users         User[]
+
+  @@map("colleges")
+}
+
+model Profile {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @unique
+  bio            String?  @db.Text
+  course         String?
+  graduationYear Int?
+  profileImage   String?
+  coverImage     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Interest {
+  id    Int            @id @default(autoincrement())
+  name  String         @unique
+  users UserInterest[]
+
+  @@map("interests")
+}
+
+model UserInterest {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  interestId Int
+  interest   Interest @relation(fields: [interestId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, interestId])
+  @@index([interestId], map: "user_interests_interestId_fkey")
+  @@map("user_interests")
+}
+
+model CollegeVerification {
+  id               Int       @id @default(autoincrement())
+  userId           Int
+  collegeId        Int
+  collegeEmail     String?
+  otpHash          String?
+  otpExpiresAt     DateTime?
+  idCardStorageKey String?
+  idCardUploadAt   DateTime?
+  status           String    @default("PENDING")
+  requestedAt      DateTime  @default(now())
+  verifiedAt       DateTime?
+  reviewedAt       DateTime?
+  rejectionReason  String?   @db.Text
+  college          College   @relation(fields: [collegeId], references: [id])
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([collegeId])
+  @@index([status])
+  @@map("college_verifications")
+}
+
+model AdminAction {
+  id           Int      @id @default(autoincrement())
+  adminId      Int
+  targetUserId Int
+  action       String
+  reason       String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  @@index([adminId])
+  @@index([targetUserId])
+  @@index([createdAt])
+  @@map("admin_actions")
+}
+
+model Post {
+  id              Int         @id @default(autoincrement())
+  userId          Int
+  image           String
+  mediaType       String      @default("IMAGE")
+  caption         String?     @db.Text
+  musicProvider   String?
+  musicTrackId    String?
+  musicTitle      String?
+  musicArtist     String?
+  musicPreviewUrl String?
+  musicStartTime  Int?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  comments        Comment[]
+  likes           Like[]
+  shares          PostShare[]
+  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("posts")
+}
+
+model Like {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  postId    Int
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, postId])
+  @@index([postId])
+  @@map("likes")
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  postId    Int
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([userId])
+  @@map("comments")
+}
+
+model Follow {
+  id          Int      @id @default(autoincrement())
+  followerId  Int
+  followingId Int
+  createdAt   DateTime @default(now())
+  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+  @@map("follows")
+}
+
+model Conversation {
+  id                   BigInt    @id @default(autoincrement())
+  userOneId            Int
+  userTwoId            Int
+  userOneHiddenAt      DateTime?
+  userTwoHiddenAt      DateTime?
+  deletedForEveryoneAt DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  userOne              User      @relation("ConversationUserOne", fields: [userOneId], references: [id])
+  userTwo              User      @relation("ConversationUserTwo", fields: [userTwoId], references: [id])
+  messages             Message[]
+
+  @@unique([userOneId, userTwoId])
+  @@index([userOneId])
+  @@index([userTwoId])
+  @@map("conversations")
+}
+
+model Message {
+  id                   BigInt    @id @default(autoincrement())
+  conversationId       BigInt
+  senderId             Int
+  receiverId           Int
+  content              String    @db.Text
+  messageType          String    @default("TEXT")
+  sharedPostId         Int?
+  createdAt            DateTime  @default(now())
+  deliveredAt          DateTime?
+  readAt               DateTime?
+  deletedForSenderAt   DateTime?
+  deletedForReceiverAt DateTime?
+  deletedForEveryoneAt DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  receiver     User         @relation("MessageReceiver", fields: [receiverId], references: [id])
+  sender       User         @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([sharedPostId])
+  @@map("messages")
+}
+
+model Story {
+  id        Int         @id @default(autoincrement())
+  userId    Int
+  image     String
+  mediaType String      @default("IMAGE")
+  caption   String?     @db.VarChar(150)
+  createdAt DateTime    @default(now())
+  expiresAt DateTime
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  likes     StoryLike[]
+  views     StoryView[]
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("stories")
+}
+
+model StoryView {
+  id       Int      @id @default(autoincrement())
+  storyId  Int
+  userId   Int
+  viewedAt DateTime @default(now())
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@index([userId])
+  @@map("story_views")
+}
+
+model StoryLike {
+  id        Int      @id @default(autoincrement())
+  storyId   Int
+  userId    Int
+  createdAt DateTime @default(now())
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, userId])
+  @@index([userId])
+  @@map("story_likes")
+}
+
+model ConnectionRequest {
+  id          Int      @id @default(autoincrement())
+  requesterId Int
+  receiverId  Int
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  receiver    User     @relation("ConnectionReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+  requester   User     @relation("ConnectionRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@index([receiverId, status])
+  @@map("connection_requests")
+}
+
+model Society {
+  id          Int                 @id @default(autoincrement())
+  name        String
+  description String              @db.Text
+  category    String
+  logo        String?
+  createdById Int
+  collegeId   Int
+  isActive    Boolean             @default(true)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  college     College             @relation(fields: [collegeId], references: [id])
+  creator     User                @relation("SocietyCreator", fields: [createdById], references: [id])
+  memberships SocietyMembership[]
+  messages    SocietyMessage[]
+  teams       SocietyTeam[]
+
+  @@index([collegeId])
+  @@index([createdById])
+  @@map("societies")
+}
+
+model SocietyMembership {
+  id        Int       @id @default(autoincrement())
+  societyId Int
+  userId    Int
+  role      String    @default("MEMBER")
+  status    String    @default("PENDING")
+  joinedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  society   Society   @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([societyId, userId])
+  @@index([userId, status])
+  @@index([societyId, status])
+  @@map("society_memberships")
+}
+
+model SocietyMessage {
+  id        BigInt       @id @default(autoincrement())
+  societyId Int
+  senderId  Int
+  teamId    Int?
+  chatType  String       @default("LEADERSHIP")
+  content   String       @db.Text
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  sender    User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  society   Society      @relation(fields: [societyId], references: [id], onDelete: Cascade)
+  team      SocietyTeam? @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([societyId, chatType, createdAt])
+  @@index([teamId, createdAt])
+  @@index([senderId])
+  @@map("society_messages")
+}
+
+model SocietyTeam {
+  id        Int                 @id @default(autoincrement())
+  societyId Int
+  leaderId  Int
+  name      String
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+  messages  SocietyMessage[]
+  members   SocietyTeamMember[]
+  leader    User                @relation(fields: [leaderId], references: [id])
+  society   Society             @relation(fields: [societyId], references: [id], onDelete: Cascade)
+
+  @@unique([societyId, name])
+  @@index([leaderId])
+  @@map("society_teams")
+}
+
+model SocietyTeamMember {
+  id        Int         @id @default(autoincrement())
+  teamId    Int
+  userId    Int
+  createdAt DateTime    @default(now())
+  team      SocietyTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@map("society_team_members")
+}
+
+model PostShare {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  userId    Int
+  shareType String   @default("CHAT")
+  createdAt DateTime @default(now())
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("post_shares")
+}
+
+model Notification {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  actorId        Int?
+  type           String
+  message        String   @db.Text
+  postId         Int?
+  conversationId BigInt?
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([actorId])
+  @@index([conversationId])
+  @@map("notifications")
+}
+
+model SponsoredAd {
+  id              Int      @id @default(autoincrement())
+  advertiserName  String
+  title           String
+  caption         String?  @db.Text
+  mediaUrl        String
+  destinationUrl  String
+  status          String   @default("PENDING")
+  placement       String   @default("FEED")
+  impressions     Int      @default(0)
+  clicks          Int      @default(0)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, placement])
+  @@index([startsAt, endsAt])
+  @@map("sponsored_ads")
+}npx 
