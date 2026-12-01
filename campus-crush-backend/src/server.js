@@ -1,5 +1,4 @@
 const express = require("express");
-app.set("trust proxy", 1);
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
@@ -12,6 +11,7 @@ const http = require("http");
 require("dotenv").config();
 
 const app = express();
+app.set("trust proxy", 1);
 const httpServer = http.createServer(app);
 
 const chatRoutes = require("./routes/chatRoutes");
