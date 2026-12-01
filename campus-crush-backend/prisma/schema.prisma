@@ -431,24 +431,3 @@ model Notification {
   @@index([conversationId])
   @@map("notifications")
 }
-
-model SponsoredAd {
-  id              Int      @id @default(autoincrement())
-  advertiserName  String
-  title           String
-  caption         String?  @db.Text
-  mediaUrl        String
-  destinationUrl  String
-  status          String   @default("PENDING")
-  placement       String   @default("FEED")
-  impressions     Int      @default(0)
-  clicks          Int      @default(0)
-  startsAt        DateTime?
-  endsAt          DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@index([status, placement])
-  @@index([startsAt, endsAt])
-  @@map("sponsored_ads")
-}npx 
