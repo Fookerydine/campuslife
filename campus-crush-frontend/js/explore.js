@@ -38,7 +38,7 @@ function shuffleExplorePosts(postList) {
 function createExplorePostMedia(post, mode = "grid") {
     const mediaUrl = post.image.startsWith("http")
         ? post.image
-        : `http://localhost:5000${post.image}`;
+        : `https://campuslife-g35b.onrender.com${post.image}`;
 
     if (post.mediaType === "VIDEO") {
         const video = document.createElement("video");
