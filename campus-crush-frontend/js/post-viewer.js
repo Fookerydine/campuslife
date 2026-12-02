@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? (
                 profileImage.startsWith("http")
                     ? profileImage
-                    : `http://localhost:5000${profileImage}`
+                    : `https://campuslife-g35b.onrender.com${profileImage}`
             )
             : window.campusAvatarDataUrl(authorName);
 
@@ -356,13 +356,13 @@ console.log(
             const avatar = avatarPath
                 ? (avatarPath.startsWith("http")
                     ? avatarPath
-                    : `http://localhost:5000${avatarPath}`)
+                    : `https://campuslife-g35b.onrender.com${avatarPath}`)
                 : window.campusAvatarDataUrl(authorName);
 
             const mediaPath = post.image || "";
             const mediaUrl = mediaPath.startsWith("http")
                 ? mediaPath
-                : `http://localhost:5000${mediaPath}`;
+                : `https://campuslife-g35b.onrender.com${mediaPath}`;
 
             postElement.innerHTML = `
                 <div class="post-viewer-author">
