@@ -132,7 +132,7 @@ async function loadStudents() {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            "http://localhost:5000/api/profiles/search?q=",
+            "https://campuslife-g35b.onrender.com/api/profiles/search?q=",
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -180,7 +180,7 @@ async function loadRecommendations() {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            "http://localhost:5000/api/connections/recommendations",
+            "https://campuslife-g35b.onrender.com/api/connections/recommendations",
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -354,7 +354,7 @@ function renderStudents() {
     student.image
         ? (student.image.startsWith("http")
             ? student.image
-            : `http://localhost:5000${student.image}`)
+            : `https://campuslife-g35b.onrender.com${student.image}`)
         : campusAvatarDataUrl(student.name)
 }"
             alt="Profile photo"
@@ -392,7 +392,7 @@ function renderStudents() {
 async function renderMatches() {
     try {
         const response = await fetch(
-            "http://localhost:5000/api/connections/accepted",
+            "https://campuslife-g35b.onrender.com/api/connections/accepted",
             {
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("campusToken")}`
@@ -480,7 +480,7 @@ discoveryGrid.addEventListener("click", async event => {
             const token = sessionStorage.getItem("campusToken");
 
             const response = await fetch(
-                `http://localhost:5000/api/connections/${studentId}`,
+                `https://campuslife-g35b.onrender.com/api/connections/${studentId}`,
                 {
                     method: "POST",
                     headers: {
@@ -526,7 +526,7 @@ recommendationsGrid.addEventListener("click", async event => {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/connections/${studentId}`,
+            `https://campuslife-g35b.onrender.com/api/connections/${studentId}`,
             {
                 method: "POST",
                 headers: {
@@ -588,7 +588,7 @@ matchingTabs.forEach(tab => {
 async function loadIncomingRequests() {
     try {
         const response = await fetch(
-            "http://localhost:5000/api/connections/incoming",
+            "https://campuslife-g35b.onrender.com/api/connections/incoming",
             {
                 headers: {
                     Authorization: `Bearer ${sessionStorage.getItem("campusToken")}`
@@ -669,7 +669,7 @@ requestsGrid.addEventListener("click", async (event) => {
         button.disabled = true;
 
         const response = await fetch(
-            `http://localhost:5000/api/connections/${requestId}/respond`,
+            `https://campuslife-g35b.onrender.com/api/connections/${requestId}/respond`,
             {
                 method: "PATCH",
                 headers: {
@@ -751,7 +751,7 @@ matchesGrid.addEventListener("click", async event => {
         button.textContent = "Ending...";
 
         const response = await fetch(
-            `http://localhost:5000/api/connections/${userId}`,
+            `https://campuslife-g35b.onrender.com/api/connections/${userId}`,
             {
                 method: "DELETE",
                 headers: {
