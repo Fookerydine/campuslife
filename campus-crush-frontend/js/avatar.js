@@ -31,5 +31,5 @@ window.campusImageUrl = function (path) {
 
     return path.startsWith("http")
         ? path
-        : `http://localhost:5000${path}`;
+: `https://campuslife-g35b.onrender.com${path}`;
 };
