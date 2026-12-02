@@ -48,7 +48,33 @@ let activeChatType = "regular";
     console.log("New message received:", message);
 
     socket.emit("message_delivered", {
-    messageId: message.id
+        messageId: message.id
+    });
+
+    await loadConversations();
+
+    if (activeUserId === Number(message.senderId)) {
+        await loadMessages(activeUserId);
+    }
+});
+
+socket.on("chat_unread_refresh", async () => {
+    await loadConversations();
+});
+
+socket.on("message_status", (data) => {
+    const statusElement = document.querySelector(
+        `[data-message-status="${data.messageId}"]`
+    );
+
+    if (!statusElement) return;
+
+    statusElement.textContent =
+        data.status === "DELIVERED"
+            ? "Delivered"
+            : data.status === "READ"
+                ? "Read"
+                : "Sent";
 });
 
 socket.on("chat_unread_refresh", async () => {
@@ -1169,13 +1195,14 @@ if (window.lucide) {
     }
 
     function initialize() {
-        currentUser = getCurrentUser();
-        connectSocket();
+    currentUser = getCurrentUser();
 
-        if (!getToken() || !currentUser) {
-            console.warn("Please log in to use chats.");
-            return;
-        }
+    if (!getToken() || !currentUser) {
+        console.warn("Please log in to use chats.");
+        return;
+    }
+
+    connectSocket();
 
         if (!initialized) {
             document.getElementById("refreshChatsBtn")
