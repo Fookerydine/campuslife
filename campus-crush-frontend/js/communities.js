@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 logo.src = society.logo.startsWith("http")
                     ? society.logo
-                    : `http://localhost:5000/${society.logo.replace(/^\/+/, "")}`;
+                    : `https://campuslife-g35b.onrender.com/${society.logo.replace(/^\/+/, "")}`;
 
                 logo.alt = `${society.name} logo`;
 
