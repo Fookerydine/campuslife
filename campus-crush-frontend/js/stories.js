@@ -292,33 +292,47 @@ storyImage.addEventListener("change", () => {
 
 
 // PUBLISH STORY
+
+// PUBLISH STORY
 storyForm.addEventListener("submit", async event => {
     event.preventDefault();
 
     const file = storyImage.files[0];
 
     if (!file) {
-        alert("Please select an image first.");
+        alert("Please select an image or video.");
         return;
     }
 
     try {
         const token = sessionStorage.getItem("campusToken");
 
+        if (!token) {
+            throw new Error("Please log in again.");
+        }
+
         const formData = new FormData();
+
+        // IMPORTANT: Attach the actual media file
+        formData.append("image", file);
+
         formData.append(
-    "mediaType",
-    file.type.startsWith("video/") ? "VIDEO" : "IMAGE"
-);
+            "mediaType",
+            file.type.startsWith("video/") ? "VIDEO" : "IMAGE"
+        );
+
         formData.append("caption", storyCaption.value.trim());
 
-        const response = await fetch("https://campuslife-g35b.onrender.com/api/stories", {
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${token}`
-            },
-            body: formData
-        });
+        const response = await fetch(
+            "https://campuslife-g35b.onrender.com/api/stories",
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                },
+                body: formData
+            }
+        );
 
         const data = await response.json();
 
@@ -329,15 +343,15 @@ storyForm.addEventListener("submit", async event => {
         const story = data.story;
 
         stories.unshift({
-    id: story.id,
-    userId: story.user.id,
-    username: story.user.name,
-    profileImage: story.user.profile?.profileImage || null,
+            id: story.id,
+            userId: story.user.id,
+            username: story.user.name,
+            profileImage: story.user.profile?.profileImage || null,
             avatar: story.user.name.charAt(0).toUpperCase(),
             image: `https://campuslife-g35b.onrender.com${story.image}`,
             mediaType: story.mediaType || (
-    file.type.startsWith("video/") ? "VIDEO" : "IMAGE"
-),
+                file.type.startsWith("video/") ? "VIDEO" : "IMAGE"
+            ),
             caption: story.caption || "",
             createdAt: new Date(story.createdAt).getTime()
         });
@@ -352,8 +366,7 @@ storyForm.addEventListener("submit", async event => {
         alert(error.message || "Unable to publish story.");
     }
 });
-
-
+    
     // OPEN STORY VIEWER
 
     storiesContainer.addEventListener("click", event => {
