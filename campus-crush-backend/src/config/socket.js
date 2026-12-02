@@ -7,12 +7,14 @@ function initializeSocket(server) {
     const { Server } = require("socket.io");
 
     io = new Server(server, {
-        cors: {
-            origin: "*",
-            methods: ["GET", "POST"]
-        }
-    });
-
+    cors: {
+        origin: [
+            "https://campuslife-campus-crush-frontend.vercel.app"
+        ],
+        methods: ["GET", "POST"],
+        credentials: true
+    }
+});
     io.use(socketAuth);
 
     io.on("connection", (socket) => {
