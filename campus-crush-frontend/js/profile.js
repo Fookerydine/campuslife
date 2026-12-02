@@ -185,7 +185,7 @@ publicFollowButton.classList.toggle(
 function createProfilePostMedia(post) {
     const mediaUrl = post.image.startsWith("http")
         ? post.image
-        : `http://localhost:5000${post.image}`;
+        : `https://campuslife-g35b.onrender.com${post.image}`;
 
     if (post.mediaType === "VIDEO") {
         const video = document.createElement("video");
@@ -1025,7 +1025,7 @@ avatarInput.addEventListener("change", async () => {
 
         const profileAvatar = document.getElementById("profileAvatar");
 
-        profileAvatar.src = `http://localhost:5000${data.profileImage}`;
+        profileAvatar.src = `https://campuslife-g35b.onrender.com${data.profileImage}`;
 
         alert("Profile image updated successfully.");
 
@@ -1160,7 +1160,7 @@ if (editCoverBtn && coverInput) {
 console.log("Uploaded cover image:", data.coverImage);
 console.log(
     "Cover image URL:",
-    `http://localhost:5000${data.coverImage}`
+    `https://campuslife-g35b.onrender.com${data.coverImage}`
 );
 
             renderProfile();
