@@ -61,7 +61,7 @@ async function loadStories() {
             return;
         }
 
-        const response = await fetch("http://localhost:5000/api/stories", {
+        const response = await fetch("https://campuslife-g35b.onrender.com/api/stories", {
             method: "GET",
             headers: {
                 "Authorization": `Bearer ${token}`
@@ -80,7 +80,7 @@ async function loadStories() {
     username: story.user.name,
     avatar: (story.user.name || "?").trim().charAt(0).toUpperCase() || "?",
     profileImage: story.user.profile?.profileImage || null,
-    image: `http://localhost:5000${story.image}`,
+    image: `https://campuslife-g35b.onrender.com${story.image}`,
     mediaType: story.mediaType || "IMAGE",
     caption: story.caption || "",
     createdAt: new Date(story.createdAt).getTime(),
@@ -160,7 +160,7 @@ sortedGroups.forEach(([userId, userStories]) => {
 
     img.src = story.profileImage.startsWith("http")
         ? story.profileImage
-        : `http://localhost:5000${story.profileImage}`;
+        : `https://campuslife-g35b.onrender.com${story.profileImage}`;
 
     img.alt = story.username || "User";
     img.className = "story-profile-image";
@@ -312,7 +312,7 @@ storyForm.addEventListener("submit", async event => {
 );
         formData.append("caption", storyCaption.value.trim());
 
-        const response = await fetch("http://localhost:5000/api/stories", {
+        const response = await fetch("https://campuslife-g35b.onrender.com/api/stories", {
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${token}`
@@ -334,7 +334,7 @@ storyForm.addEventListener("submit", async event => {
     username: story.user.name,
     profileImage: story.user.profile?.profileImage || null,
             avatar: story.user.name.charAt(0).toUpperCase(),
-            image: `http://localhost:5000${story.image}`,
+            image: `https://campuslife-g35b.onrender.com${story.image}`,
             mediaType: story.mediaType || (
     file.type.startsWith("video/") ? "VIDEO" : "IMAGE"
 ),
@@ -393,7 +393,7 @@ storyForm.addEventListener("submit", async event => {
 
         if (token && story.userId !== currentUserId) {
             await fetch(
-                `http://localhost:5000/api/stories/${story.id}/view`,
+                `https://campuslife-g35b.onrender.com/api/stories/${story.id}/view`,
                 {
                     method: "POST",
                     headers: {
@@ -427,7 +427,7 @@ async function loadStoryViews(story) {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/stories/${story.id}/views`,
+            `https://campuslife-g35b.onrender.com/api/stories/${story.id}/views`,
             {
                 headers: {
                     "Authorization": `Bearer ${token}`
@@ -471,7 +471,7 @@ async function loadStoryViews(story) {
                 const img = document.createElement("img");
                 img.src = profileImage.startsWith("http")
                     ? profileImage
-                    : `http://localhost:5000${profileImage}`;
+                    : `https://campuslife-g35b.onrender.com${profileImage}`;
                 img.alt = view.user.name;
                 item.appendChild(img);
             }
@@ -496,7 +496,7 @@ async function loadStoryLikers(story) {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/stories/${story.id}/likers`,
+            `https://campuslife-g35b.onrender.com/api/stories/${story.id}/likers`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -533,7 +533,7 @@ async function loadStoryLikers(story) {
 
                 img.src = profileImage.startsWith("http")
                     ? profileImage
-                    : `http://localhost:5000${profileImage}`;
+                    : `https://campuslife-g35b.onrender.com${profileImage}`;
 
                 img.alt = user.name;
                 item.appendChild(img);
@@ -606,7 +606,7 @@ if (story.profileImage) {
 
     avatarImg.src = story.profileImage.startsWith("http")
         ? story.profileImage
-        : `http://localhost:5000${story.profileImage}`;
+        : `https://campuslife-g35b.onrender.com${story.profileImage}`;
 
     avatarImg.alt = story.username;
     avatarImg.className = "story-viewer-profile-image";
@@ -665,7 +665,7 @@ async function loadStoryLikes(story) {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/stories/${story.id}/likes`,
+            `https://campuslife-g35b.onrender.com/api/stories/${story.id}/likes`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -700,7 +700,7 @@ storyLikeBtn.addEventListener("click", async () => {
         const token = sessionStorage.getItem("campusToken");
 
         const response = await fetch(
-            `http://localhost:5000/api/stories/${story.id}/like`,
+                `https://campuslife-g35b.onrender.com/api/stories/${story.id}/like`,
             {
                 method: "POST",
                 headers: {
