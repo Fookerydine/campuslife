@@ -31,7 +31,16 @@ app.use(helmet({
 
 app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
-app.use(cors());
+const corsOptions = {
+    origin: [
+        "https://campuslife-campus-crush-frontend.vercel.app"
+    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"]
+};
+
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
