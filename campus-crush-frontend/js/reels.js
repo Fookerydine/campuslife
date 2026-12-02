@@ -172,7 +172,7 @@ function getMediaUrl(path) {
     if (!path) return "";
     return path.startsWith("http")
         ? path
-        : `http://localhost:5000${path}`;
+        : `https://campuslife-g35b.onrender.com${path}`;
 }
 
 function getAvatarUrl(post) {
