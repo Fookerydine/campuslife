@@ -33,6 +33,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const STORY_DURATION = 5000;
     const STORY_EXPIRY = 24 * 60 * 60 * 1000;
 
+    function getStoryMediaUrl(path) {
+    if (!path) return "";
+
+    return new URL(
+        path,
+        "https://campuslife-g35b.onrender.com/"
+    ).href;
+    }
+
 // STORIES FROM BACKEND
 let stories = [];
 
@@ -80,7 +89,7 @@ async function loadStories() {
     username: story.user.name,
     avatar: (story.user.name || "?").trim().charAt(0).toUpperCase() || "?",
     profileImage: story.user.profile?.profileImage || null,
-    image: `https://campuslife-g35b.onrender.com${story.image}`,
+    image: getStoryMediaUrl(story.image),
     mediaType: story.mediaType || "IMAGE",
     caption: story.caption || "",
     createdAt: new Date(story.createdAt).getTime(),
@@ -348,7 +357,7 @@ storyForm.addEventListener("submit", async event => {
             username: story.user.name,
             profileImage: story.user.profile?.profileImage || null,
             avatar: story.user.name.charAt(0).toUpperCase(),
-            image: `https://campuslife-g35b.onrender.com${story.image}`,
+            image: getStoryMediaUrl(story.image),
             mediaType: story.mediaType || (
                 file.type.startsWith("video/") ? "VIDEO" : "IMAGE"
             ),
