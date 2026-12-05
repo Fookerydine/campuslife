@@ -6,6 +6,7 @@ const uploadToCloudinary = require("../utils/uploadToCloudinary");
 // CREATE STORY
 
 // CREATE STORY
+
 exports.createStory = async (req, res) => {
     let uploadedMedia = null;
 
@@ -34,12 +35,26 @@ exports.createStory = async (req, res) => {
             "stories"
         );
 
+        // Limit video story playback to the first 30 seconds
+        const storyMediaUrl = isVideo
+            ? cloudinary.url(uploadedMedia.publicId, {
+                resource_type: "video",
+                secure: true,
+                transformation: [
+                    {
+                        start_offset: 0,
+                        duration: 30
+                    }
+                ]
+            })
+            : uploadedMedia.url;
+
         const now = new Date();
 
         const story = await prisma.story.create({
             data: {
                 userId: Number(req.user.id),
-                image: uploadedMedia.url,
+                image: storyMediaUrl,
                 mediaType,
                 caption,
                 expiresAt: new Date(
@@ -94,7 +109,6 @@ exports.createStory = async (req, res) => {
         });
     }
 };
-
 
 // GET ACTIVE STORIES
 exports.getStories = async (req, res) => {
