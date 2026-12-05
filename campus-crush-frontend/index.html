@@ -106,6 +106,16 @@
                     <span>Settings</span>
                 </a>
 
+                <a href="pages/admin.html"
+   class="nav-link"
+   id="adminDashboardLink"
+   style="display: none;">
+
+    <i data-lucide="shield-check"></i>
+    <span>Admin Dashboard</span>
+
+                </a>
+
                 <a href="#" class="nav-link">
                     <i data-lucide="life-buoy"></i>
                     <span>Help & Support</span>
@@ -1744,6 +1754,26 @@
     <script src="js/follows.js"></script>
     <script>
         lucide.createIcons();
+    </script>
+    <script>
+document.addEventListener("DOMContentLoaded", () => {
+    try {
+        const user = JSON.parse(
+            sessionStorage.getItem("campusUser") || "null"
+        );
+
+        const adminLink = document.getElementById(
+            "adminDashboardLink"
+        );
+
+        if (adminLink && user?.role === "ADMIN") {
+            adminLink.style.display = "flex";
+        }
+
+    } catch (error) {
+        console.error("Admin navigation error:", error);
+    }
+});
     </script>
     
 
