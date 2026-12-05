@@ -48,10 +48,8 @@ function calculateAge(dateString) {
     return age;
 }
 
-// REGISTER
 // REGISTER WITH COLLEGE ID CARD
-
-// REGISTER WITH COLLEGE ID CARD
+// REGISTER WITHOUT EMAIL OTP VERIFICATION
 exports.register = async (req, res) => {
     let savedFilePath = null;
 
@@ -153,7 +151,7 @@ exports.register = async (req, res) => {
             });
         }
 
-        // 7. Save ID card outside public uploads directory
+        // 7. Save ID card privately
         const storageDirectory = path.resolve(
             __dirname,
             "../../private_uploads/college-ids"
@@ -175,15 +173,8 @@ exports.register = async (req, res) => {
             mode: 0o600
         });
 
-        // 8. Prepare password and account email OTP
+        // 8. Hash password
         const hashedPassword = await bcrypt.hash(password, 12);
-
-        const otp = crypto.randomInt(100000, 1000000).toString();
-        const otpHash = await bcrypt.hash(otp, 12);
-
-        const expiry = new Date(
-            Date.now() + 5 * 60 * 1000
-        );
 
         // 9. Create user and college verification atomically
         const user = await prisma.$transaction(async tx => {
@@ -195,11 +186,14 @@ exports.register = async (req, res) => {
                     dateOfBirth: new Date(
                         `${dateOfBirth}T00:00:00.000Z`
                     ),
-                    isAgeVerified: false,
-                    collegeId,
 
-                    emailVerificationOtpHash: otpHash,
-                    emailVerificationOtpExpiry: expiry
+                    isAgeVerified: false,
+                    emailVerified: true,
+
+                    emailVerificationOtpHash: null,
+                    emailVerificationOtpExpiry: null,
+
+                    collegeId
                 }
             });
 
@@ -216,48 +210,12 @@ exports.register = async (req, res) => {
             return newUser;
         });
 
-        // 10. Send account email OTP
-        try {
-            await sendEmail({
-                to: email,
-                subject: "Campus Life - Verify Your Email",
-
-                text: `Your verification OTP is ${otp}. It expires in 5 minutes.`,
-
-                html: `
-                    <h2>Welcome to Campus Life</h2>
-                    <p>Your email verification code is:</p>
-                    <h1>${otp}</h1>
-                    <p>This code expires in 5 minutes.</p>
-                `
-            });
-        } catch (emailError) {
-            console.error(
-                "Registration OTP email error:",
-                emailError
-            );
-
-            await prisma.user.update({
-                where: { id: user.id },
-                data: {
-                    emailVerificationOtpHash: null,
-                    emailVerificationOtpExpiry: null
-                }
-            });
-
-            return res.status(503).json({
-                success: false,
-                message: "Account created, but verification email could not be sent. Please request a new OTP."
-            });
-        }
-
-        // 11. Successful registration
+        // 10. Registration successful
         return res.status(201).json({
             success: true,
+            message: "Registration successful. Your college ID is pending verification.",
 
-            message: "Registration successful. Please verify your email using the OTP sent to your inbox.",
-
-            requiresEmailVerification: true,
+            requiresEmailVerification: false,
 
             collegeVerificationStatus: "PENDING",
 
@@ -277,10 +235,7 @@ exports.register = async (req, res) => {
             try {
                 await fs.unlink(savedFilePath);
             } catch (cleanupError) {
-                console.error(
-                    "File cleanup error:",
-                    cleanupError
-                );
+                console.error("File cleanup error:", cleanupError);
             }
         }
 
