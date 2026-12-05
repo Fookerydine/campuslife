@@ -1,224 +1,171 @@
 const prisma = require("../config/database");
-const fs = require("fs");
-const path = require("path");
+const cloudinary = require("../config/cloudinary");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
 
-
+// Upload profile image
 exports.uploadProfileImage = async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "Please select an image."
-      });
+    let uploadedMedia;
+
+    try {
+        if (!req.file) {
+            return res.status(400).json({
+                message: "Please upload an image."
+            });
+        }
+
+        uploadedMedia = await uploadToCloudinary(req.file, "profiles");
+
+        const profile = await prisma.profile.upsert({
+            where: {
+                userId: Number(req.user.id)
+            },
+            update: {
+                profileImage: uploadedMedia.url
+            },
+            create: {
+                userId: Number(req.user.id),
+                profileImage: uploadedMedia.url
+            }
+        });
+
+        return res.status(200).json({
+            message: "Profile image uploaded successfully.",
+            profile
+        });
+
+    } catch (error) {
+        if (uploadedMedia?.publicId) {
+            await cloudinary.uploader.destroy(
+                uploadedMedia.publicId,
+                { resource_type: uploadedMedia.resourceType }
+            ).catch(() => {});
+        }
+
+        console.error("Profile image upload error:", error);
+
+        return res.status(500).json({
+            message: "Failed to upload profile image."
+        });
     }
-
-    const imageUrl = `/uploads/${req.file.filename}`;
-
-    const profile = await prisma.profile.upsert({
-      where: {
-        userId: req.user.id
-      },
-
-      update: {
-        profileImage: imageUrl
-      },
-
-      create: {
-        userId: req.user.id,
-        profileImage: imageUrl
-      }
-    });
-
-    return res.status(200).json({
-      success: true,
-      message: "Profile image uploaded successfully.",
-      profileImage: profile.profileImage
-    });
-
-  } catch (error) {
-    console.error("Profile image upload error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Unable to upload profile image."
-    });
-  }
 };
 
+// Remove profile image
 exports.removeProfileImage = async (req, res) => {
     try {
         const profile = await prisma.profile.findUnique({
             where: {
-                userId: req.user.id
+                userId: Number(req.user.id)
             }
         });
 
         if (!profile || !profile.profileImage) {
             return res.status(404).json({
-                success: false,
-                message: "No profile image found."
+                message: "Profile image not found."
             });
         }
 
-        const imagePath = path.join(
-            __dirname,
-            "../../uploads",
-            path.basename(profile.profileImage)
-        );
-
         await prisma.profile.update({
             where: {
-                userId: req.user.id
+                userId: Number(req.user.id)
             },
             data: {
                 profileImage: null
             }
         });
 
-        if (fs.existsSync(imagePath)) {
-            fs.unlinkSync(imagePath);
-        }
-
         return res.status(200).json({
-            success: true,
             message: "Profile image removed successfully."
         });
 
     } catch (error) {
-        console.error("Profile image removal error:", error);
+        console.error("Remove profile image error:", error);
 
         return res.status(500).json({
-            success: false,
-            message: "Unable to remove profile image."
+            message: "Failed to remove profile image."
         });
     }
 };
 
+// Upload cover image
 exports.uploadCoverImage = async (req, res) => {
+    let uploadedMedia;
+
     try {
         if (!req.file) {
             return res.status(400).json({
-                success: false,
-                message: "Please select a cover image."
+                message: "Please upload an image."
             });
         }
 
-        const newCoverImage = `/uploads/${req.file.filename}`;
+        uploadedMedia = await uploadToCloudinary(req.file, "covers");
 
-        // Get the existing cover image
-        const existingProfile = await prisma.profile.findUnique({
-            where: {
-                userId: req.user.id
-            },
-            select: {
-                coverImage: true
-            }
-        });
-
-        // Save the new cover image
         const profile = await prisma.profile.upsert({
             where: {
-                userId: req.user.id
+                userId: Number(req.user.id)
             },
             update: {
-                coverImage: newCoverImage
+                coverImage: uploadedMedia.url
             },
             create: {
-                userId: req.user.id,
-                coverImage: newCoverImage
+                userId: Number(req.user.id),
+                coverImage: uploadedMedia.url
             }
         });
 
-        // Delete the previous cover image
-        const oldCoverImage = existingProfile?.coverImage;
-
-        if (oldCoverImage && oldCoverImage !== newCoverImage) {
-            const uploadsDir = path.resolve(__dirname, "../../uploads");
-            const oldImagePath = path.resolve(
-                uploadsDir,
-                path.basename(oldCoverImage)
-            );
-
-            if (
-                oldImagePath.startsWith(uploadsDir + path.sep) &&
-                fs.existsSync(oldImagePath)
-            ) {
-                try {
-                    fs.unlinkSync(oldImagePath);
-                } catch (fileError) {
-                    console.error(
-                        "Previous cover image cleanup error:",
-                        fileError
-                    );
-                }
-            }
-        }
-
         return res.status(200).json({
-            success: true,
             message: "Cover image uploaded successfully.",
-            coverImage: profile.coverImage
+            profile
         });
 
     } catch (error) {
+        if (uploadedMedia?.publicId) {
+            await cloudinary.uploader.destroy(
+                uploadedMedia.publicId,
+                { resource_type: uploadedMedia.resourceType }
+            ).catch(() => {});
+        }
+
         console.error("Cover image upload error:", error);
 
         return res.status(500).json({
-            success: false,
-            message: "Unable to upload cover image."
+            message: "Failed to upload cover image."
         });
     }
 };
 
-
+// Remove cover image
 exports.removeCoverImage = async (req, res) => {
     try {
         const profile = await prisma.profile.findUnique({
             where: {
-                userId: req.user.id
+                userId: Number(req.user.id)
             }
         });
 
         if (!profile || !profile.coverImage) {
             return res.status(404).json({
-                success: false,
-                message: "No cover image found."
+                message: "Cover image not found."
             });
         }
 
-        const uploadsDir = path.resolve(__dirname, "../../uploads");
-        const imagePath = path.resolve(
-            uploadsDir,
-            path.basename(profile.coverImage)
-        );
-
         await prisma.profile.update({
             where: {
-                userId: req.user.id
+                userId: Number(req.user.id)
             },
             data: {
                 coverImage: null
             }
         });
 
-        if (
-            imagePath.startsWith(uploadsDir + path.sep) &&
-            fs.existsSync(imagePath)
-        ) {
-            fs.unlinkSync(imagePath);
-        }
-
         return res.status(200).json({
-            success: true,
             message: "Cover image removed successfully."
         });
 
     } catch (error) {
-        console.error("Cover image removal error:", error);
+        console.error("Remove cover image error:", error);
 
         return res.status(500).json({
-            success: false,
-            message: "Unable to remove cover image."
+            message: "Failed to remove cover image."
         });
     }
 };
