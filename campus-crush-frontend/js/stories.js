@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const storyViewer = document.getElementById("storyViewer");
     const closeViewer = document.getElementById("closeStoryViewer");
+    const deleteStoryBtn = document.getElementById("deleteStoryBtn");
 
     const viewerImage = document.getElementById("viewerImage");
     const viewerVideo = document.getElementById("viewerVideo");
@@ -814,6 +815,69 @@ storyLikeBtn.addEventListener("click", async () => {
     document.getElementById("previousStory").addEventListener("click", previousStory);
 
 
+// DELETE STORY
+
+if (deleteStoryBtn) {
+    deleteStoryBtn.addEventListener("click", async () => {
+        const story = stories[currentStoryIndex];
+
+        if (!story || story.userId !== currentUserId) {
+            return;
+        }
+
+        if (!confirm("Are you sure you want to delete this story?")) {
+            return;
+        }
+
+        try {
+            const token = sessionStorage.getItem("campusToken");
+
+            const response = await fetch(
+                `https://campuslife-g35b.onrender.com/api/stories/${story.id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to delete story.");
+            }
+
+            clearTimeout(storyTimer);
+
+            viewerVideo.pause();
+
+            stories = stories.filter(
+                item => item.id !== story.id
+            );
+
+            renderStories();
+
+            if (stories.length === 0) {
+                closeStoryViewer();
+            } else {
+                currentStoryIndex = Math.min(
+                    currentStoryIndex,
+                    stories.length - 1
+                );
+
+                displayCurrentStory();
+            }
+
+            alert("Story deleted successfully.");
+
+        } catch (error) {
+            console.error("Delete story error:", error);
+            alert(error.message || "Unable to delete story.");
+        }
+    });
+}
+    
     // CLOSE VIEWER
 
     closeViewer.addEventListener("click", closeStoryViewer);
