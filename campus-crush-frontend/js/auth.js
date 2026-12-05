@@ -463,17 +463,20 @@ document.addEventListener("DOMContentLoaded", () => {
                     throw new Error(data.message || "Registration failed.");
                 }
 
-                pendingVerificationEmail = email;
-
                 registerForm.style.display = "none";
 
-                if (otpSection) {
-                    otpSection.style.display = "block";
-                }
+if (otpSection) {
+    otpSection.style.display = "none";
+}
 
-                showMessage(data.message, "success");
+showMessage(
+    "Registration successful! Your college ID is pending verification. Please log in.",
+    "success"
+);
 
-                startOtpCountdown();
+setTimeout(() => {
+    window.location.href = "login.html";
+}, 2000);
 
             } catch (error) {
 
