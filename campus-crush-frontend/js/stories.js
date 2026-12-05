@@ -30,7 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
     let currentStoryIndex = 0;
     let storyTimer = null;
 
-    const STORY_DURATION = 5000;
+    const IMAGE_STORY_DURATION = 5000;
+const MAX_VIDEO_STORY_DURATION = 30000;
+let currentStoryDuration = IMAGE_STORY_DURATION;
     const STORY_EXPIRY = 24 * 60 * 60 * 1000;
 
     function getStoryMediaUrl(path) {
