@@ -1,8 +1,11 @@
 const prisma = require("../config/database");
+const cloudinary = require("../config/cloudinary");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
 
 // CREATE POST
-// CREATE POST
 exports.createPost = async (req, res) => {
+    let uploadedMedia = null;
+
     try {
         if (!req.file) {
             return res.status(400).json({
@@ -12,21 +15,20 @@ exports.createPost = async (req, res) => {
         }
 
         const isVideo = req.file.mimetype.startsWith("video/");
-
         const mediaType = isVideo ? "VIDEO" : "IMAGE";
-
         const caption = req.body.caption?.trim() || null;
+
+        // Upload media to Cloudinary
+        uploadedMedia = await uploadToCloudinary(
+            req.file,
+            "posts"
+        );
 
         const post = await prisma.post.create({
             data: {
                 userId: Number(req.user.id),
-
-                // Existing database field stores both image and video paths
-                image: `/uploads/${req.file.filename}`,
-
-                // New Prisma field
+                image: uploadedMedia.url,
                 mediaType,
-
                 caption,
 
                 musicProvider: req.body.musicProvider || null,
@@ -49,6 +51,23 @@ exports.createPost = async (req, res) => {
 
     } catch (error) {
         console.error("Create post error:", error);
+
+        // Remove uploaded media if database creation fails
+        if (uploadedMedia?.publicId) {
+            try {
+                await cloudinary.uploader.destroy(
+                    uploadedMedia.publicId,
+                    {
+                        resource_type: uploadedMedia.resourceType
+                    }
+                );
+            } catch (cleanupError) {
+                console.error(
+                    "Cloudinary cleanup error:",
+                    cleanupError
+                );
+            }
+        }
 
         return res.status(500).json({
             success: false,
@@ -102,22 +121,24 @@ exports.getAllPosts = async (req, res) => {
         const authorIds = [
             ...new Set(
                 posts
-                    .map(post => post.userId)
-                    .filter(id => Number(id) !== currentUserId)
+                    .map(post => Number(post.userId))
+                    .filter(id => id !== currentUserId)
             )
         ];
 
-        const followRecords = await prisma.follow.findMany({
-            where: {
-                followerId: currentUserId,
-                followingId: {
-                    in: authorIds
+        const followRecords = authorIds.length
+            ? await prisma.follow.findMany({
+                where: {
+                    followerId: currentUserId,
+                    followingId: {
+                        in: authorIds
+                    }
+                },
+                select: {
+                    followingId: true
                 }
-            },
-            select: {
-                followingId: true
-            }
-        });
+            })
+            : [];
 
         const followingIds = new Set(
             followRecords.map(record => Number(record.followingId))
@@ -152,7 +173,7 @@ exports.getMyPosts = async (req, res) => {
     try {
         const posts = await prisma.post.findMany({
             where: {
-                userId: req.user.id
+                userId: Number(req.user.id)
             },
             orderBy: {
                 createdAt: "desc"
@@ -229,14 +250,26 @@ exports.getUserPosts = async (req, res) => {
             }
         });
 
+        // Check whether the current user follows the post owner
+        const followRecord = userId !== currentUserId
+            ? await prisma.follow.findUnique({
+                where: {
+                    followerId_followingId: {
+                        followerId: currentUserId,
+                        followingId: userId
+                    }
+                }
+            })
+            : null;
+
         const formattedPosts = posts.map(post => ({
-    ...post,
-    likeCount: post._count.likes,
-    commentCount: post._count.comments,
-    shareCount: post._count.shares,
-    isLiked: post.likes.length > 0,
-    isFollowing: followingIds.has(Number(post.userId))
-}));
+            ...post,
+            likeCount: post._count.likes,
+            commentCount: post._count.comments,
+            shareCount: post._count.shares,
+            isLiked: post.likes.length > 0,
+            isFollowing: Boolean(followRecord)
+        }));
 
         return res.status(200).json({
             success: true,
@@ -253,15 +286,24 @@ exports.getUserPosts = async (req, res) => {
     }
 };
 
+
 // DELETE POST
 exports.deletePost = async (req, res) => {
     try {
         const postId = Number(req.params.id);
+        const userId = Number(req.user.id);
+
+        if (!Number.isSafeInteger(postId) || postId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid post ID."
+            });
+        }
 
         const post = await prisma.post.findFirst({
             where: {
                 id: postId,
-                userId: req.user.id
+                userId
             }
         });
 
