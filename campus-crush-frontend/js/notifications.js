@@ -8,8 +8,10 @@ function getNotificationAvatar(actor) {
     const image = actor?.profile?.profileImage;
 
     if (image) {
-        const imageUrl = API_BASE_URL.replace("/api", "") + image;
-
+        const imageUrl = new URL(
+    image,
+    API_BASE_URL.replace(/\/api\/?$/, "/")
+).href;
         return `
             <img
                 class="notification-avatar"
