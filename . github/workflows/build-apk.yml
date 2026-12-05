@@ -22,6 +22,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Install frontend dependencies
         working-directory: campus-crush-frontend
         run: npm install
@@ -37,6 +40,10 @@ jobs:
       - name: Sync Capacitor
         working-directory: campus-crush-frontend
         run: npx cap sync android
+
+      - name: Check Capacitor configuration
+        working-directory: campus-crush-frontend
+        run: npx cap doctor
 
       - name: Build APK
         working-directory: campus-crush-frontend/android
