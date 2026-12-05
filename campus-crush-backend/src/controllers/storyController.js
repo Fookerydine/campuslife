@@ -1,9 +1,14 @@
 const prisma = require("../config/database");
 const { createNotification } = require("../services/notificationService");
+const cloudinary = require("../config/cloudinary");
+const uploadToCloudinary = require("../utils/uploadToCloudinary");
 
 // CREATE STORY
+
 // CREATE STORY
 exports.createStory = async (req, res) => {
+    let uploadedMedia = null;
+
     try {
         if (!req.file) {
             return res.status(400).json({
@@ -13,9 +18,7 @@ exports.createStory = async (req, res) => {
         }
 
         const isVideo = req.file.mimetype.startsWith("video/");
-
         const mediaType = isVideo ? "VIDEO" : "IMAGE";
-
         const caption = req.body.caption?.trim() || null;
 
         if (caption && caption.length > 150) {
@@ -25,20 +28,20 @@ exports.createStory = async (req, res) => {
             });
         }
 
+        // Upload story media to Cloudinary
+        uploadedMedia = await uploadToCloudinary(
+            req.file,
+            "stories"
+        );
+
         const now = new Date();
 
         const story = await prisma.story.create({
             data: {
                 userId: Number(req.user.id),
-
-                // Stores the image or video URL
-                image: `/uploads/${req.file.filename}`,
-
-                // New Prisma field
+                image: uploadedMedia.url,
                 mediaType,
-
                 caption,
-
                 expiresAt: new Date(
                     now.getTime() + 24 * 60 * 60 * 1000
                 )
@@ -67,6 +70,23 @@ exports.createStory = async (req, res) => {
 
     } catch (error) {
         console.error("Create story error:", error);
+
+        // Clean up Cloudinary upload if database creation fails
+        if (uploadedMedia?.publicId) {
+            try {
+                await cloudinary.uploader.destroy(
+                    uploadedMedia.publicId,
+                    {
+                        resource_type: uploadedMedia.resourceType
+                    }
+                );
+            } catch (cleanupError) {
+                console.error(
+                    "Story media cleanup error:",
+                    cleanupError
+                );
+            }
+        }
 
         return res.status(500).json({
             success: false,
