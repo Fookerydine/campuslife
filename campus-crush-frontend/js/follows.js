@@ -126,6 +126,10 @@ function renderFollowList(users) {
         const avatar = document.createElement("img");
         avatar.className = "follow-user-avatar";
         avatar.src = getImageUrl(user);
+        avatar.onerror = () => {
+    avatar.onerror = null;
+    avatar.src = campusAvatarDataUrl(user.name || "Student");
+};
         avatar.alt = user.name || "Student";
 
         const details = document.createElement("div");
