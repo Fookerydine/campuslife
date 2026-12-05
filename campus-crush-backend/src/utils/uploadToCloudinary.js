@@ -34,11 +34,12 @@ const uploadToCloudinary = (file, folder = "campus-crush") => {
                 }
 
                 resolve({
-                    url: result.secure_url,
-                    publicId: result.public_id,
-                    resourceType: result.resource_type,
-                    format: result.format
-                });
+    url: result.secure_url,
+    publicId: result.public_id,
+    resourceType: result.resource_type,
+    format: result.format,
+    duration: result.duration || null
+});
             }
         );
 
