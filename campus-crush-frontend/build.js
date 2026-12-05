@@ -4,7 +4,7 @@ const path = require("path");
 const root = __dirname;
 const output = path.join(root, "www");
 
-const folders = ["css", "js", "pages"];
+const folders = ["css", "js", "pages", "images", "assets"];
 
 if (fs.existsSync(output)) {
     fs.rmSync(output, { recursive: true, force: true });
