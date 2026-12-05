@@ -1025,8 +1025,12 @@ avatarInput.addEventListener("change", async () => {
 
         const profileAvatar = document.getElementById("profileAvatar");
 
-        profileAvatar.src = `https://campuslife-g35b.onrender.com${data.profileImage}`;
+        profileAvatar.src = campusImageUrl(data.profileImage);
 
+profileAvatar.onerror = () => {
+    profileAvatar.src = campusAvatarDataUrl(profile.name);
+};
+        
         alert("Profile image updated successfully.");
 
     } catch (error) {
