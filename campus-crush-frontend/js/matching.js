@@ -129,7 +129,7 @@ function saveData() {
 
 async function loadStudents() {
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(
             "https://campuslife-g35b.onrender.com/api/profiles/search?q=",
@@ -177,8 +177,7 @@ async function loadRecommendations() {
         recommendationsGrid.innerHTML = "<p>Loading recommendations...</p>";
         noRecommendationsFound.style.display = "none";
 
-        const token = sessionStorage.getItem("campusToken");
-
+        const token = localStorage.getItem("campusToken");
         const response = await fetch(
             "https://campuslife-g35b.onrender.com/api/connections/recommendations",
             {
@@ -395,7 +394,7 @@ async function renderMatches() {
             "https://campuslife-g35b.onrender.com/api/connections/accepted",
             {
                 headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("campusToken")}`
+                    Authorization: `Bearer ${localStorage.getItem("campusToken")}`
                 }
             }
         );
@@ -477,8 +476,8 @@ discoveryGrid.addEventListener("click", async event => {
         try {
             button.disabled = true;
 
-            const token = sessionStorage.getItem("campusToken");
-
+            const token = localStorage.getItem("campusToken");
+            
             const response = await fetch(
                 `https://campuslife-g35b.onrender.com/api/connections/${studentId}`,
                 {
@@ -523,7 +522,7 @@ recommendationsGrid.addEventListener("click", async event => {
         button.disabled = true;
         button.textContent = "Sending...";
 
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(
             `https://campuslife-g35b.onrender.com/api/connections/${studentId}`,
@@ -591,7 +590,7 @@ async function loadIncomingRequests() {
             "https://campuslife-g35b.onrender.com/api/connections/incoming",
             {
                 headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("campusToken")}`
+                    Authorization: `Bearer ${localStorage.getItem("campusToken");}`
                 }
             }
         );
@@ -674,7 +673,7 @@ requestsGrid.addEventListener("click", async (event) => {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${sessionStorage.getItem("campusToken")}`
+                    Authorization: `Bearer ${localStorage.getItem("campusToken")}`
                 },
                 body: JSON.stringify({ action })
             }
@@ -755,7 +754,7 @@ matchesGrid.addEventListener("click", async event => {
             {
                 method: "DELETE",
                 headers: {
-                    Authorization: `Bearer ${sessionStorage.getItem("campusToken")}`
+                    Authorization: `Bearer ${localStorage.getItem("campusToken")}`
                 }
             }
         );
