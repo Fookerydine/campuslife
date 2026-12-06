@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function getToken() {
-        return sessionStorage.getItem("campusToken");
+        return localStorage.getItem("campusToken");
     }
 
     function closeComments() {
