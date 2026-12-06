@@ -98,7 +98,7 @@ function showSavedPage() {
    function displayExplorePosts() {
 
     const posts = shuffleExplorePosts(window.campusPosts || []);
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     const currentUser = JSON.parse(
         sessionStorage.getItem("campusUser") || "null"
@@ -372,7 +372,7 @@ async function openPostDetails(postId) {
         return;
     }
 
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) {
         alert("Please log in to interact with posts.");
