@@ -1053,92 +1053,88 @@ async function loadMessages(userId) {
 // SEND MESSAGE  
 // --------------------------------------------------  
 
-async function sendMessage(event) {  
-    event.preventDefault();  
+async function sendMessage(event) {
+    event.preventDefault();
 
-    if (  
-        activeChatType === "regular" &&  
-        !activeUserId  
-    ) return;  
+    if (
+        activeChatType === "regular" &&
+        !activeUserId
+    ) return;
 
-    if (  
-        activeChatType === "society" &&  
-        !activeSocietyChat  
-    ) return;  
+    if (
+        activeChatType === "society" &&
+        !activeSocietyChat
+    ) return;
 
-    if (  
-        activeChatType === "team" &&  
-        (!activeSocietyChat || !activeTeamChat)  
-    ) return;  
+    if (
+        activeChatType === "team" &&
+        (!activeSocietyChat || !activeTeamChat)
+    ) return;
 
-    const input =  
-        document.getElementById("chatMessageInput");  
+    const input = document.getElementById("chatMessageInput");
+    const button = document.getElementById("sendChatMessageBtn");
 
-    const button =  
-        document.getElementById("sendChatMessageBtn");  
+    if (!input || !button) return;
 
-    if (!input || !button) return;  
+    const content = input.value.trim();
 
-    const content = input.value.trim();  
+    if (!content) return;
 
-    if (!content) return;  
+    button.disabled = true;
 
-    button.disabled = true;  
+    try {
+        if (
+            activeChatType === "society" ||
+            activeChatType === "team"
+        ) {
+            const isTeamChat = activeChatType === "team";
 
-    try {  
-        if (  
-            activeChatType === "society" ||  
-            activeChatType === "team"  
-        ) {  
-            const isTeamChat =  
-                activeChatType === "team";  
+            await apiRequest(
+                `/societies/${activeSocietyChat.id}/messages`,
+                {
+                    method: "POST",
+                    body: JSON.stringify({
+                        content,
+                        chatType: isTeamChat
+                            ? "TEAM"
+                            : "LEADERSHIP",
+                        ...(isTeamChat
+                            ? { teamId: activeTeamChat.id }
+                            : {})
+                    })
+                }
+            );
 
-            await apiRequest(  
-                `/societies/${activeSocietyChat.id}/messages`,  
-                {  
-                    method: "POST",  
-                    body: JSON.stringify({  
-                        content,  
-                        chatType: isTeamChat  
-                            ? "TEAM"  
-                            : "LEADERSHIP",  
+            input.value = "";
 
-                        ...(isTeamChat  
-                            ? {  
-                                teamId: activeTeamChat.id  
-                            }  
-                            : {})  
-                    })  
-                }  
-            );  
+            await loadSocietyMessages();
 
-            input.value = "";  
+        } else {
+            const result = await apiRequest("/chat/send", {
+                method: "POST",
+                body: JSON.stringify({
+                    receiverId: Number(activeUserId),
+                    content
+                })
+            });
 
-            await loadSocietyMessages();  
+            input.value = "";
 
-        } else {  
-            await apiRequest("/chat/send", {  
-                method: "POST",  
-                body: JSON.stringify({  
-                    receiverId: Number(activeUserId),  
-                    content  
-                })  
-            });  
+            // Refresh only the conversation list.
+            // Do not reload the complete message history.
+            await loadConversations();
 
-            input.value = "";  
+            console.log("Message sent:", result.data);
+        }
 
-            await loadConversations();  
-            await loadMessages(activeUserId);  
-        }  
+    } catch (error) {
+        alert(error.message);
 
-    } catch (error) {  
-        alert(error.message);  
-
-    } finally {  
-        button.disabled = false;  
-        input.focus();  
-    }  
-}  
+    } finally {
+        button.disabled = false;
+        input.focus();
+    }
+}
 
 // --------------------------------------------------  
 // NEW CHAT: STUDENT SEARCH  
