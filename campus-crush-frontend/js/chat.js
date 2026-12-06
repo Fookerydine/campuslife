@@ -15,7 +15,7 @@ const getToken = () => localStorage.getItem("campusToken");
 const getCurrentUser = () => {  
     try {  
         return JSON.parse(  
-            sessionStorage.getItem("campusUser") || "null"  
+            localStorage.getItem("campusUser") || "null"  
         );  
     } catch {  
         return null;  
