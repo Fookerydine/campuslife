@@ -31,7 +31,7 @@ function shufflePosts(postList) {
     return shuffled;
 }
 
-const token = () => sessionStorage.getItem("campusToken");
+const token = () => localStorage.getItem("campusToken");
 
 const currentUser = JSON.parse(
     sessionStorage.getItem("campusUser") || "null"
