@@ -1,6 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-const token = sessionStorage.getItem("campusToken");
-
+const token = localStorage.getItem("campusToken");
 const modal = document.getElementById("followModal");
 const modalTitle = document.getElementById("followModalTitle");
 const followList = document.getElementById("followList");
