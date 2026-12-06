@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-    const societyToken = sessionStorage.getItem("campusToken");
-
+    const societyToken = localStorage.getItem("campusToken");
     // Society elements
     const societiesGrid = document.getElementById("societiesGrid");
     const societiesEmptyState = document.getElementById("societiesEmptyState");
