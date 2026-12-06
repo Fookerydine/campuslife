@@ -49,7 +49,7 @@ let currentStoryDuration = IMAGE_STORY_DURATION;
 let stories = [];
 
 const currentUser = JSON.parse(
-    sessionStorage.getItem("campusUser") || "null"
+    localStorage.getItem("campusUser") || "null"
 );
 
 const currentUserId = Number(currentUser?.id);
