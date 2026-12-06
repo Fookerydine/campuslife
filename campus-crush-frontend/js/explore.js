@@ -101,7 +101,7 @@ function showSavedPage() {
     const token = localStorage.getItem("campusToken");
 
     const currentUser = JSON.parse(
-        sessionStorage.getItem("campusUser") || "null"
+        localStorage.getItem("campusUser") || "null"
     );
 
     const searchTerm = exploreSearch.value.trim().toLowerCase();
