@@ -20,7 +20,7 @@ const reelCommentInput = document.getElementById("reelCommentInput");
 const closeReelCommentsButton = document.getElementById("closeReelComments");
 
 function getReelCommentsToken() {
-    return sessionStorage.getItem("campusToken");
+    return localStorage.getItem("campusToken");
 }
 
 function renderReelComments(comments) {
@@ -283,7 +283,7 @@ function createReel(post) {
     updateLikeButton();
 
     likeButton.addEventListener("click", async () => {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         if (!token) {
             alert("Please log in to like videos.");
