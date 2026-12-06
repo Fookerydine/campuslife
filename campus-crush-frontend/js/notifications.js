@@ -30,7 +30,7 @@ function getNotificationAvatar(actor) {
 }
 async function loadUnreadNotificationCount() {
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(
             `${API_BASE_URL}/notifications/unread-count`,
@@ -63,8 +63,7 @@ async function loadUnreadNotificationCount() {
 
 async function loadNotifications() {
     try {
-        const token = sessionStorage.getItem("campusToken");
-
+        const token = localStorage.getItem("campusToken");
         const response = await fetch(`${API_BASE_URL}/notifications`, {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -135,7 +134,7 @@ notificationsList.addEventListener("click", async (event) => {
     if (!notification || notification.isRead) return;
 
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(
             `${API_BASE_URL}/notifications/${notificationId}/read`,
@@ -163,7 +162,7 @@ markAllNotificationsReadBtn.addEventListener("click", markAllNotificationsRead);
 
 async function markAllNotificationsRead() {
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(`${API_BASE_URL}/notifications/read-all`, {
             method: "PATCH",
