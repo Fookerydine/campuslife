@@ -590,7 +590,7 @@ async function loadIncomingRequests() {
             "https://campuslife-g35b.onrender.com/api/connections/incoming",
             {
                 headers: {
-                    Authorization: `Bearer ${localStorage.getItem("campusToken");}`
+                    Authorization: `Bearer ${localStorage.getItem("campusToken")}`
                 }
             }
         );
