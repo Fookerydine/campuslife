@@ -63,7 +63,7 @@ if (editModal && editModal.parentElement !== document.body) {
 
     // OPEN ANOTHER USER'S PUBLIC PROFILE
 window.openPublicProfile = async function (userId) {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) {
         alert("Please log in again.");
@@ -211,7 +211,7 @@ function createProfilePostMedia(post) {
 
 // LOAD POSTS ON A PUBLIC PROFILE
 async function loadPublicProfilePosts(userId) {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) return;
 
@@ -272,7 +272,7 @@ card.appendChild(media);
 // FOLLOW / UNFOLLOW FROM PUBLIC PROFILE
 
 publicFollowButton.addEventListener("click", async () => {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token || !currentPublicUserId) {
         alert("Please log in again.");
@@ -328,7 +328,7 @@ publicFollowButton.addEventListener("click", async () => {
 // SEND CONNECTION REQUEST FROM PUBLIC PROFILE
 
 publicConnectionButton.addEventListener("click", async () => {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token || !currentPublicUserId) {
         alert("Please log in again.");
@@ -518,7 +518,7 @@ try {
 // LOAD COLLEGE VERIFICATION STATUS
 
 async function loadCollegeVerificationStatus() {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) return;
 
@@ -612,7 +612,7 @@ async function requestCollegeOtp() {
     const otpSection = document.getElementById("collegeOtpSection");
     const requestButton = document.getElementById("requestCollegeOtp");
 
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     message.textContent = "";
 
@@ -678,7 +678,7 @@ async function verifyCollegeOtp() {
     const message = document.getElementById("collegeVerificationMessage");
     const verifyButton = document.getElementById("verifyCollegeOtp");
 
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     message.textContent = "";
 
@@ -736,7 +736,7 @@ async function verifyCollegeOtp() {
 }
 
 async function loadMyProfile() {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) {
         console.error("No authentication token found. Please log in.");
@@ -783,7 +783,7 @@ async function loadMyProfile() {
 }
 
 async function loadFollowStats(userId) {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token || !userId) return;
 
@@ -824,7 +824,7 @@ async function loadFollowStats(userId) {
 }
 
     async function renderProfilePosts() {
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) return;
 
@@ -912,7 +912,7 @@ editProfileForm.addEventListener("submit", async event => {
 
 event.preventDefault();
 
-const token = sessionStorage.getItem("campusToken");
+const token = localStorage.getItem("campusToken");
 
 if (!token) {
     alert("Please log in again.");
@@ -995,7 +995,7 @@ avatarInput.addEventListener("change", async () => {
         return;
     }
 
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) {
         alert("Please log in again.");
@@ -1050,7 +1050,7 @@ const removeAvatarBtn = document.getElementById("removeAvatarBtn");
 
 removeAvatarBtn.addEventListener("click", async () => {
 
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) {
         alert("Please log in again.");
@@ -1131,7 +1131,7 @@ if (editCoverBtn && coverInput) {
             return;
         }
 
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         if (!token) {
             alert("Please log in again.");
@@ -1191,7 +1191,7 @@ const removeCoverBtn = document.getElementById("removeCoverBtn");
 if (removeCoverBtn) {
     removeCoverBtn.addEventListener("click", async () => {
 
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         if (!token) {
             alert("Please log in again.");
@@ -1260,7 +1260,7 @@ let savedInterests = [];
 
 async function interestRequest(url, method = "GET", body = null) {
 
-    const token = sessionStorage.getItem("campusToken");
+    const token = localStorage.getItem("campusToken");
 
     if (!token) {
         throw new Error("Please log in again.");
