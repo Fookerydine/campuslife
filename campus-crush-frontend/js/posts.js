@@ -34,7 +34,7 @@ function shufflePosts(postList) {
 const token = () => localStorage.getItem("campusToken");
 
 const currentUser = JSON.parse(
-    sessionStorage.getItem("campusUser") || "null"
+    localStorage.getItem("campusUser") || "null"
 );
 
 function imageUrl(path) {
