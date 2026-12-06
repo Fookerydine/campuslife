@@ -220,10 +220,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     throw new Error(data.message || "Login failed.");
                 }
 
-                sessionStorage.setItem("campusToken", data.token);
-                sessionStorage.setItem("campusUser", JSON.stringify(data.user));
-
-                showMessage("Login successful!", "success");
+                localStorage.setItem("campusToken", data.token);
+localStorage.setItem("campusUser", JSON.stringify(data.user));                showMessage("Login successful!", "success");
 
                 setTimeout(() => {
 
