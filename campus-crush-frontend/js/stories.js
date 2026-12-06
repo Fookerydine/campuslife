@@ -66,7 +66,7 @@ const storyLikeCount = document.getElementById("storyLikeCount");
 // LOAD STORIES FROM BACKEND
 async function loadStories() {
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         if (!token) {
             console.log("Please log in to view stories.");
@@ -317,7 +317,7 @@ storyForm.addEventListener("submit", async event => {
     }
 
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         if (!token) {
             throw new Error("Please log in again.");
@@ -414,8 +414,7 @@ storyForm.addEventListener("submit", async event => {
 
     // Record view in backend
     try {
-        const token = sessionStorage.getItem("campusToken");
-
+        const token = localStorage.getItem("campusToken");
         if (token && story.userId !== currentUserId) {
             await fetch(
                 `https://campuslife-g35b.onrender.com/api/stories/${story.id}/view`,
@@ -449,8 +448,7 @@ async function loadStoryViews(story) {
     storyViewsList.textContent = "Loading...";
 
     try {
-        const token = sessionStorage.getItem("campusToken");
-
+        const token = localStorage.getItem("campusToken");
         const response = await fetch(
             `https://campuslife-g35b.onrender.com/api/stories/${story.id}/views`,
             {
@@ -518,7 +516,7 @@ async function loadStoryLikers(story) {
     storyLikersList.textContent = "Loading...";
 
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(
             `https://campuslife-g35b.onrender.com/api/stories/${story.id}/likers`,
@@ -687,8 +685,7 @@ userStories.forEach((item, index) => {
 
 async function loadStoryLikes(story) {
     try {
-        const token = sessionStorage.getItem("campusToken");
-
+        const token = localStorage.getItem("campusToken");
         const response = await fetch(
             `https://campuslife-g35b.onrender.com/api/stories/${story.id}/likes`,
             {
@@ -722,7 +719,7 @@ storyLikeBtn.addEventListener("click", async () => {
     if (!story) return;
 
     try {
-        const token = sessionStorage.getItem("campusToken");
+        const token = localStorage.getItem("campusToken");
 
         const response = await fetch(
                 `https://campuslife-g35b.onrender.com/api/stories/${story.id}/like`,
@@ -830,7 +827,7 @@ if (deleteStoryBtn) {
         }
 
         try {
-            const token = sessionStorage.getItem("campusToken");
+            const token = localStorage.getItem("campusToken");
 
             const response = await fetch(
                 `https://campuslife-g35b.onrender.com/api/stories/${story.id}`,
