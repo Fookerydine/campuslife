@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-    const token = sessionStorage.getItem("campusToken");
-    const storedUser = sessionStorage.getItem("campusUser");
+    const token = localStorage.getItem("campusToken");
+    const storedUser = localStorage.getItem("campusUser");
 
     // AUTHENTICATION CHECK
     if (!token || !storedUser) {
