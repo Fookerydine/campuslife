@@ -10,7 +10,7 @@ let activeSocietyChat = null;
 let activeTeamChat = null;  
 let activeChatType = "regular";  
 
-const getToken = () => sessionStorage.getItem("campusToken");  
+const getToken = () => localStorage.getItem("campusToken");  
 
 const getCurrentUser = () => {  
     try {  
