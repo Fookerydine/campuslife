@@ -578,12 +578,11 @@ async function loadStoryLikers(story) {
 
         clearTimeout(storyTimer);
 
-        const story = stories[currentStoryIndex];
-
-        if (!story) {
-            closeStoryViewer();
-            return;
-        }
+        // Show Delete button only for the story owner
+if (deleteStoryBtn) {
+    deleteStoryBtn.style.display =
+        Number(story.userId) === currentUserId ? "flex" : "none";
+}
 
         // Display image or video
 viewerVideo.pause();
