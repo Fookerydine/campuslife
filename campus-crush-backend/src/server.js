@@ -33,7 +33,7 @@ app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
 
 const corsOptions = {
     origin: [
-        "https://campuslife-campus-crush-frontend.vercel.app"
+        "campuslife.in"
     ],
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
