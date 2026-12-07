@@ -15,7 +15,6 @@ const captionCount = document.getElementById("captionCount");
 const publishPostBtn = document.getElementById("publishPostBtn");
 
 let posts = [];
-let shuffledPostIds = new Set();
 let selectedImage = null;
 let selectedImageURL = null;
 
@@ -24,18 +23,9 @@ let hasMorePosts = true;
 let isLoadingPosts = false;
 let postsObserver = null;
 
-// RANDOMIZE POSTS
-function shufflePosts(postList) {
-    const shuffled = [...postList];
+let feedSeed = "";
+let feedSnapshotMaxId = null;
 
-    for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-
-    return shuffled;
-}
 
 const token = () => localStorage.getItem("campusToken");
 
@@ -155,7 +145,7 @@ imageInput?.addEventListener("change", () => {
 
 removeImageBtn?.addEventListener("click", clearImage);
 
-// LOAD POSTS WITH INFINITE SCROLL
+// LOAD POSTS WITH STABLE RANDOMIZED INFINITE SCROLL
 async function loadPosts(reset = false) {
     if (isLoadingPosts) return;
     if (!reset && !hasMorePosts) return;
@@ -167,13 +157,31 @@ async function loadPosts(reset = false) {
         hasMorePosts = true;
         posts = [];
 
+        // Start a new randomized feed session
+        feedSeed = crypto.randomUUID();
+        feedSnapshotMaxId = null;
+
         postsObserver?.disconnect();
+        postsContainer
+            .querySelector("#postsLoadingSentinel")
+            ?.remove();
+
         postsContainer.innerHTML = "";
     }
 
     try {
+        const params = new URLSearchParams({
+            page: currentPage,
+            limit: 10,
+            seed: feedSeed
+        });
+
+        if (feedSnapshotMaxId !== null) {
+            params.set("snapshotMaxId", feedSnapshotMaxId);
+        }
+
         const response = await fetch(
-            `${API_BASE_URL}/posts?page=${currentPage}&limit=10`,
+            `${API_BASE_URL}/posts?${params.toString()}`,
             {
                 headers: {
                     Authorization: `Bearer ${token()}`
@@ -187,24 +195,32 @@ async function loadPosts(reset = false) {
             throw new Error(data.message || "Unable to load posts.");
         }
 
+        // Save the snapshot returned by the backend
+        if (data.pagination?.snapshotMaxId !== undefined) {
+            feedSnapshotMaxId = data.pagination.snapshotMaxId;
+        }
+
         const newPosts = data.posts || [];
 
-        const existingIds = new Set(posts.map(post => String(post.id)));
+        const existingIds = new Set(
+            posts.map(post => String(post.id))
+        );
 
         const uniquePosts = newPosts.filter(
             post => !existingIds.has(String(post.id))
         );
 
+        // Preserve backend randomized order
+        const startIndex = posts.length;
+
         posts = [...posts, ...uniquePosts];
 
-// Shuffle the combined feed after each batch arrives
-posts = shufflePosts(posts);
+        window.campusPosts = posts;
 
-window.campusPosts = posts;
         hasMorePosts = Boolean(data.pagination?.hasMore);
         currentPage++;
 
-        renderPosts(posts.length - uniquePosts.length);
+        renderPosts(startIndex);
         setupPostsObserver();
 
         if (posts.length === 0) {
@@ -624,9 +640,13 @@ postForm?.addEventListener("submit", async event => {
 
 // INFINITE SCROLL OBSERVER
 function setupPostsObserver() {
-    if (postsObserver) {
-        postsObserver.disconnect();
-    }
+    postsObserver?.disconnect();
+
+    postsContainer
+        .querySelector("#postsLoadingSentinel")
+        ?.remove();
+
+    if (!hasMorePosts) return;
 
     const sentinel = document.createElement("div");
     sentinel.id = "postsLoadingSentinel";
@@ -654,6 +674,7 @@ function setupPostsObserver() {
 
     postsObserver.observe(sentinel);
 }
+
     
 // DELETE OWN POST
 async function deletePost(postId) {
