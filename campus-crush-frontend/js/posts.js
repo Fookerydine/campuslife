@@ -15,8 +15,14 @@ const captionCount = document.getElementById("captionCount");
 const publishPostBtn = document.getElementById("publishPostBtn");
 
 let posts = [];
+let shuffledPostIds = new Set();
 let selectedImage = null;
 let selectedImageURL = null;
+
+let currentPage = 1;
+let hasMorePosts = true;
+let isLoadingPosts = false;
+let postsObserver = null;
 
 // RANDOMIZE POSTS
 function shufflePosts(postList) {
@@ -149,14 +155,31 @@ imageInput?.addEventListener("change", () => {
 
 removeImageBtn?.addEventListener("click", clearImage);
 
-// LOAD POSTS FROM DATABASE
-async function loadPosts() {
+// LOAD POSTS WITH INFINITE SCROLL
+async function loadPosts(reset = false) {
+    if (isLoadingPosts) return;
+    if (!reset && !hasMorePosts) return;
+
+    isLoadingPosts = true;
+
+    if (reset) {
+        currentPage = 1;
+        hasMorePosts = true;
+        posts = [];
+
+        postsObserver?.disconnect();
+        postsContainer.innerHTML = "";
+    }
+
     try {
-        const response = await fetch(`${API_BASE_URL}/posts`, {
-            headers: {
-                Authorization: `Bearer ${token()}`
+        const response = await fetch(
+            `${API_BASE_URL}/posts?page=${currentPage}&limit=10`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token()}`
+                }
             }
-        });
+        );
 
         const data = await response.json();
 
@@ -164,22 +187,49 @@ async function loadPosts() {
             throw new Error(data.message || "Unable to load posts.");
         }
 
-        posts = shufflePosts(data.posts || []);
-window.campusPosts = posts;
+        const newPosts = data.posts || [];
 
-renderPosts();
+        const existingIds = new Set(posts.map(post => String(post.id)));
+
+        const uniquePosts = newPosts.filter(
+            post => !existingIds.has(String(post.id))
+        );
+
+        posts = [...posts, ...uniquePosts];
+
+// Shuffle the combined feed after each batch arrives
+posts = shufflePosts(posts);
+
+window.campusPosts = posts;
+        hasMorePosts = Boolean(data.pagination?.hasMore);
+        currentPage++;
+
+        renderPosts(posts.length - uniquePosts.length);
+        setupPostsObserver();
+
+        if (posts.length === 0) {
+            postsContainer.innerHTML =
+                "<p>No posts yet. Be the first to share something!</p>";
+        }
 
     } catch (error) {
         console.error("Load posts error:", error);
-        postsContainer.innerHTML =
-            "<p>Unable to load posts. Please refresh the page.</p>";
+
+        if (posts.length === 0) {
+            postsContainer.innerHTML =
+                "<p>Unable to load posts. Please refresh the page.</p>";
+        }
+
+    } finally {
+        isLoadingPosts = false;
     }
 }
 
 // RENDER FEED
-function renderPosts() {
-
-    postsContainer.innerHTML = "";
+function renderPosts(startIndex = 0) {
+    if (startIndex === 0) {
+        postsContainer.innerHTML = "";
+    }
 
     if (posts.length === 0) {
         postsContainer.innerHTML =
@@ -187,7 +237,8 @@ function renderPosts() {
         return;
     }
 
-    posts.forEach(post => {
+    posts.forEach((post, index) => {
+    if (index < startIndex) return;
 
         const card = document.createElement("article");
         card.className = "post-card";
@@ -554,7 +605,7 @@ postForm?.addEventListener("submit", async event => {
         }
 
         closeModal();
-        await loadPosts();
+        await loadPosts(true);
 
         window.scrollTo({
             top: 0,
@@ -570,6 +621,40 @@ postForm?.addEventListener("submit", async event => {
     }
 });
 
+
+// INFINITE SCROLL OBSERVER
+function setupPostsObserver() {
+    if (postsObserver) {
+        postsObserver.disconnect();
+    }
+
+    const sentinel = document.createElement("div");
+    sentinel.id = "postsLoadingSentinel";
+    sentinel.style.height = "20px";
+    sentinel.style.width = "100%";
+
+    postsContainer.appendChild(sentinel);
+
+    postsObserver = new IntersectionObserver(
+        entries => {
+            if (
+                entries[0].isIntersecting &&
+                hasMorePosts &&
+                !isLoadingPosts
+            ) {
+                loadPosts();
+            }
+        },
+        {
+            root: null,
+            rootMargin: "500px",
+            threshold: 0
+        }
+    );
+
+    postsObserver.observe(sentinel);
+}
+    
 // DELETE OWN POST
 async function deletePost(postId) {
     if (!confirm("Are you sure you want to delete this post?")) return;
@@ -591,7 +676,7 @@ async function deletePost(postId) {
             throw new Error(data.message || "Unable to delete post.");
         }
 
-        await loadPosts();
+        await loadPosts(true);
 
     } catch (error) {
         console.error("Delete post error:", error);
@@ -601,7 +686,7 @@ async function deletePost(postId) {
 
 // INITIAL LOAD
 if (token()) {
-    loadPosts();
+    loadPosts(true);
 } else {
     postsContainer.innerHTML =
         "<p>Please log in to view campus posts.</p>";
