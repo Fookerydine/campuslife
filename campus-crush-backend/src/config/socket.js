@@ -8,12 +8,14 @@ function initializeSocket(server) {
 
     io = new Server(server, {
     cors: {
-        origin: [
-            "https://campuslife-campus-crush-frontend.vercel.app"
-        ],
-        methods: ["GET", "POST"],
-        credentials: true
-    }
+    origin: [
+        "https://campuslife.in",
+        "https://www.campuslife.in",
+        "https://campuslife-campus-crush-frontend.vercel.app"
+    ],
+    methods: ["GET", "POST"],
+    credentials: true
+}
 });
     io.use(socketAuth);
 
