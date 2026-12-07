@@ -101,22 +101,61 @@ exports.getAllPosts = async (req, res) => {
                         likes: true,
                         comments: true
                     }
+// GET ALL POSTS WITH PAGINATION
+exports.getAllPosts = async (req, res) => {
+    try {
+        const currentUserId = Number(req.user.id);
+
+        const page = Math.max(1, Number(req.query.page) || 1);
+        const limit = Math.min(
+            20,
+            Math.max(1, Number(req.query.limit) || 10)
+        );
+
+        const skip = (page - 1) * limit;
+
+        const [posts, totalPosts] = await Promise.all([
+            prisma.post.findMany({
+                skip,
+                take: limit,
+
+                include: {
+                    user: {
+                        select: {
+                            id: true,
+                            name: true,
+                            profile: {
+                                select: {
+                                    profileImage: true
+                                }
+                            }
+                        }
+                    },
+
+                    _count: {
+                        select: {
+                            likes: true,
+                            comments: true
+                        }
+                    },
+
+                    likes: {
+                        where: {
+                            userId: currentUserId
+                        },
+                        select: {
+                            id: true
+                        }
+                    }
                 },
 
-                likes: {
-                    where: {
-                        userId: currentUserId
-                    },
-                    select: {
-                        id: true
-                    }
+                orderBy: {
+                    createdAt: "desc"
                 }
-            },
+            }),
 
-            orderBy: {
-                createdAt: "desc"
-            }
-        });
+            prisma.post.count()
+        ]);
 
         const authorIds = [
             ...new Set(
@@ -154,7 +193,13 @@ exports.getAllPosts = async (req, res) => {
 
         return res.status(200).json({
             success: true,
-            posts: formattedPosts
+            posts: formattedPosts,
+            pagination: {
+                currentPage: page,
+                totalPages: Math.ceil(totalPosts / limit),
+                totalPosts,
+                hasMore: skip + posts.length < totalPosts
+            }
         });
 
     } catch (error) {
