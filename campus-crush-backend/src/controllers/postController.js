@@ -77,31 +77,7 @@ exports.createPost = async (req, res) => {
 };
 
 
-// GET ALL POSTS
-exports.getAllPosts = async (req, res) => {
-    try {
-        const currentUserId = Number(req.user.id);
-
-        const posts = await prisma.post.findMany({
-            include: {
-                user: {
-                    select: {
-                        id: true,
-                        name: true,
-                        profile: {
-                            select: {
-                                profileImage: true
-                            }
-                        }
-                    }
-                },
-
-                _count: {
-                    select: {
-                        likes: true,
-                        comments: true
-                    }
-// GET ALL POSTS WITH PAGINATION
+    // GET ALL POSTS - STABLE RANDOMIZED PAGINATION
 exports.getAllPosts = async (req, res) => {
     try {
         const currentUserId = Number(req.user.id);
@@ -114,10 +90,77 @@ exports.getAllPosts = async (req, res) => {
 
         const skip = (page - 1) * limit;
 
-        const [posts, totalPosts] = await Promise.all([
-            prisma.post.findMany({
-                skip,
-                take: limit,
+        // Validate feed session seed
+        const seed = String(req.query.seed || "");
+
+        if (!/^[a-zA-Z0-9-]{8,64}$/.test(seed)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid feed session."
+            });
+        }
+
+        // Get or create the feed snapshot
+        let snapshotMaxId;
+
+        if (req.query.snapshotMaxId === undefined) {
+            const latestPost = await prisma.post.findFirst({
+                orderBy: {
+                    id: "desc"
+                },
+                select: {
+                    id: true
+                }
+            });
+
+            snapshotMaxId = latestPost ? latestPost.id : 0;
+        } else {
+            snapshotMaxId = Number(req.query.snapshotMaxId);
+
+            if (
+                !Number.isSafeInteger(snapshotMaxId) ||
+                snapshotMaxId < 0
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid feed snapshot."
+                });
+            }
+        }
+
+        // Count posts inside this feed snapshot
+        const totalPosts = await prisma.post.count({
+            where: {
+                id: {
+                    lte: snapshotMaxId
+                }
+            }
+        });
+
+        // Fetch IDs in a deterministic randomized order
+        const orderedIds = await prisma.$queryRaw`
+            SELECT id
+            FROM posts
+            WHERE id <= ${snapshotMaxId}
+            ORDER BY CRC32(CONCAT(id, ${seed})) ASC, id ASC
+            LIMIT ${limit + 1}
+            OFFSET ${skip}
+        `;
+
+        const hasMore = orderedIds.length > limit;
+
+        const postIds = orderedIds
+            .slice(0, limit)
+            .map(row => Number(row.id));
+
+        // Fetch post details
+        const fetchedPosts = postIds.length
+            ? await prisma.post.findMany({
+                where: {
+                    id: {
+                        in: postIds
+                    }
+                },
 
                 include: {
                     user: {
@@ -147,16 +190,20 @@ exports.getAllPosts = async (req, res) => {
                             id: true
                         }
                     }
-                },
-
-                orderBy: {
-                    createdAt: "desc"
                 }
-            }),
+            })
+            : [];
 
-            prisma.post.count()
-        ]);
+        // Restore the randomized SQL order
+        const postMap = new Map(
+            fetchedPosts.map(post => [post.id, post])
+        );
 
+        const posts = postIds
+            .map(id => postMap.get(id))
+            .filter(Boolean);
+
+        // Get follow status
         const authorIds = [
             ...new Set(
                 posts
@@ -183,6 +230,7 @@ exports.getAllPosts = async (req, res) => {
             followRecords.map(record => Number(record.followingId))
         );
 
+        // Format posts
         const formattedPosts = posts.map(post => ({
             ...post,
             likeCount: post._count.likes,
@@ -198,7 +246,8 @@ exports.getAllPosts = async (req, res) => {
                 currentPage: page,
                 totalPages: Math.ceil(totalPosts / limit),
                 totalPosts,
-                hasMore: skip + posts.length < totalPosts
+                hasMore,
+                snapshotMaxId
             }
         });
 
