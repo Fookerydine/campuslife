@@ -29,6 +29,15 @@
 
     <!-- Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+    (function () {
+        const token = localStorage.getItem("campusToken");
+
+        if (!token || !token.trim()) {
+            window.location.replace("pages/login.html");
+        }
+    })();
+    </script>
     
 </head>
 
