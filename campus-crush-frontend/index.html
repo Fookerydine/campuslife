@@ -673,6 +673,39 @@
 <!-- PROFILE PAGE -->
 <section class="profile-page" id="profilePage" style="display: none;">
 
+    <!-- PROFILE PAGE MOBILE HEADER -->
+    <header class="top-header profile-only-header">
+
+        <div class="header-actions">
+            <button
+                type="button"
+                class="header-create-btn"
+                id="profileUniversalCreateBtn"
+                aria-label="Create"
+            >
+                <i data-lucide="plus"></i>
+            </button>
+        </div>
+
+        <div class="header-logo">
+            <h2>Campus<span>Life</span></h2>
+        </div>
+
+        <div class="header-actions">
+            <button
+                type="button"
+                class="icon-btn mobile-header-menu-btn"
+                id="profileMobileHeaderMenuBtn"
+                aria-label="Open navigation menu"
+                aria-expanded="false"
+            >
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+
+    </header>
+
+    <!-- EXISTING PROFILE COVER -->
     <div class="profile-cover" id="profileCover"></div>
 
     <div class="profile-layout">
@@ -1951,36 +1984,47 @@ document.addEventListener("DOMContentLoaded", () => {
 <script>
 document.addEventListener("DOMContentLoaded", () => {
 
-    const menuButton = document.getElementById("mobileHeaderMenuBtn");
     const mobileMenu = document.getElementById("mobileHeaderMenu");
 
-    if (!menuButton || !mobileMenu) return;
+    const menuButtons = [
+        document.getElementById("mobileHeaderMenuBtn"),
+        document.getElementById("profileMobileHeaderMenuBtn")
+    ].filter(Boolean);
+
+    if (!mobileMenu || !menuButtons.length) return;
 
     function closeMobileMenu() {
+
         mobileMenu.classList.remove("open");
-        menuButton.setAttribute("aria-expanded", "false");
 
-        menuButton.innerHTML = '<i data-lucide="menu"></i>';
+        menuButtons.forEach(button => {
+            button.setAttribute("aria-expanded", "false");
+            button.innerHTML = '<i data-lucide="menu"></i>';
+        });
 
-        if (window.lucide) {
-            lucide.createIcons();
-        }
+        if (window.lucide) lucide.createIcons();
     }
 
-    menuButton.addEventListener("click", event => {
-        event.stopPropagation();
+    menuButtons.forEach(button => {
 
-        const isOpen = mobileMenu.classList.toggle("open");
+        button.addEventListener("click", event => {
 
-        menuButton.setAttribute("aria-expanded", String(isOpen));
+            event.stopPropagation();
 
-        menuButton.innerHTML = isOpen
-            ? '<i data-lucide="x"></i>'
-            : '<i data-lucide="menu"></i>';
+            const isOpen = !mobileMenu.classList.contains("open");
 
-        if (window.lucide) {
-            lucide.createIcons();
-        }
+            closeMobileMenu();
+
+            if (isOpen) {
+                mobileMenu.classList.add("open");
+                button.setAttribute("aria-expanded", "true");
+                button.innerHTML = '<i data-lucide="x"></i>';
+
+                if (window.lucide) lucide.createIcons();
+            }
+
+        });
+
     });
 
     mobileMenu.addEventListener("click", event => {
@@ -2003,9 +2047,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.addEventListener("click", event => {
 
+        const clickedMenuButton = menuButtons.some(button =>
+            button.contains(event.target)
+        );
+
         if (
             !mobileMenu.contains(event.target) &&
-            !menuButton.contains(event.target)
+            !clickedMenuButton
         ) {
             closeMobileMenu();
         }
@@ -2016,6 +2064,24 @@ document.addEventListener("DOMContentLoaded", () => {
         if (window.innerWidth > 768) {
             closeMobileMenu();
         }
+    });
+
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const profileCreateBtn = document.getElementById(
+        "profileUniversalCreateBtn"
+    );
+
+    const homeCreateBtn = document.getElementById(
+        "universalCreateBtn"
+    );
+
+    profileCreateBtn?.addEventListener("click", () => {
+        homeCreateBtn?.click();
     });
 
 });
