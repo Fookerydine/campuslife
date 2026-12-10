@@ -720,3 +720,40 @@ grid-template-columns: 1fr;
     border: none;
     margin-bottom: 12px;
 }
+
+/* PEOPLE YOU MAY KNOW - HORIZONTAL SLIDER */
+
+#recommendationsGrid {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 12px 4px 20px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Individual recommendation cards */
+#recommendationsGrid .student-card {
+    flex: 0 0 220px;
+    min-width: 220px;
+    max-width: 220px;
+    scroll-snap-align: start;
+}
+
+/* Horizontal scrollbar */
+#recommendationsGrid::-webkit-scrollbar {
+    height: 6px;
+}
+
+#recommendationsGrid::-webkit-scrollbar-thumb {
+    background: #8b5cf6;
+    border-radius: 10px;
+}
+
+#recommendationsGrid::-webkit-scrollbar-track {
+    background: #eeeeee;
+    border-radius: 10px;
+}
