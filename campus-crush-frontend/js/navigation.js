@@ -20,6 +20,12 @@ const PAGE_STORAGE_KEY = "campusLastPage";
 // Central page navigation function
 window.showAppPage = function (pageName) {
 
+        const homeHeader = document.getElementById("homeTopHeader");
+
+    if (homeHeader) {
+        homeHeader.style.display = pageName === "home" ? "flex" : "none";
+    }
+
     const targetPageId = appPages[pageName];
 
     console.log("Navigation requested:", pageName);
