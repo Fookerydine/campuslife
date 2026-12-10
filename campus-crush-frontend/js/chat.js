@@ -1,5 +1,7 @@
 const Chat = (() => {
 let conversations = [];
+let chatSearchQuery = "";
+let chatSearchRequestId = 0;
 let activeUserId = null;
 let currentUser = null;
 let initialized = false;
@@ -630,104 +632,230 @@ function updateUnreadChatBadges() {
     });  
 }  
 
-function renderConversations() {  
-    const list = document.getElementById(  
-        "chatConversationList"  
-    );  
+function renderConversations(query = "") {
+    const list = document.getElementById("chatConversationList");
 
-    if (!list) return;  
+    if (!list) return;
 
-    if (!conversations.length) {  
-        list.innerHTML = `  
-            <div class="chat-empty-state">  
-                <i data-lucide="messages-square"></i>  
+    const normalizedQuery = query.trim().toLowerCase();
 
-                <h3>No conversations yet</h3>  
+    const filteredConversations = conversations.filter(conversation => {
+        const user = conversation.otherUser;
 
-                <p>Start a new conversation.</p>  
-            </div>  
-        `;  
+        return user?.name?.toLowerCase().includes(normalizedQuery);
+    });
 
-        if (window.lucide) lucide.createIcons();  
-        return;  
-    }  
+    if (!filteredConversations.length) {
+        list.innerHTML = normalizedQuery
+            ? `<p class="chat-message-placeholder">
+                   No matching conversations.
+               </p>`
+            : `
+                <div class="chat-empty-state">
+                    <i data-lucide="messages-square"></i>
+                    <h3>No conversations yet</h3>
+                    <p>Start a new conversation.</p>
+                </div>
+            `;
 
-    list.innerHTML = conversations.map(conversation => {  
-        const user = conversation.otherUser;  
+        if (window.lucide) lucide.createIcons();
 
-        if (!user) return "";  
+        return;
+    }
 
-        const preview =  
-            conversation.lastMessage?.content ||  
-            "Start a conversation";  
+    list.innerHTML = filteredConversations.map(conversation => {
+        const user = conversation.otherUser;
 
-        const profileImage =  
-            user.profile?.profileImage;  
+        if (!user) return "";
 
-        const avatar = profileImage  
-            ? `  
-                <img  
-                    src="${escapeHTML(getMediaUrl(profileImage))}"  
-                    alt="${escapeHTML(user.name)}"  
-                    style="  
-                        width:100%;  
-                        height:100%;  
-                        object-fit:cover;  
-                        border-radius:50%;  
-                    "  
-                    onerror="this.remove()"  
-                >  
-            `  
-            : escapeHTML(  
-                user.name?.charAt(0).toUpperCase() || "U"  
-            );  
+        const preview =
+            conversation.lastMessage?.content ||
+            "Start a conversation";
 
-        const unreadCount =  
-            Number(conversation.unreadCount || 0);  
+        const profileImage = user.profile?.profileImage;
 
-        return `  
-            <button  
-                type="button"  
-                class="chat-conversation ${  
-                    activeChatType === "regular" &&  
-                    String(activeUserId) === String(user.id)  
-                        ? "active"  
-                        : ""  
-                }"  
-                data-user-id="${escapeHTML(user.id)}"  
-            >  
+        const avatar = profileImage
+            ? `
+                <img
+                    src="${escapeHTML(getMediaUrl(profileImage))}"
+                    alt="${escapeHTML(user.name)}"
+                    style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
+                    onerror="this.remove()"
+                >
+            `
+            : escapeHTML(user.name?.charAt(0).toUpperCase() || "U");
 
-                <div class="chat-avatar">  
-                    ${avatar}  
-                </div>  
+        const unreadCount = Number(conversation.unreadCount || 0);
 
-                <div class="chat-conversation-info">  
-                    <h4>${escapeHTML(user.name)}</h4>  
-                    <p>${escapeHTML(preview)}</p>  
-                </div>  
+        return `
+            <button
+                type="button"
+                class="chat-conversation ${
+                    activeChatType === "regular" &&
+                    String(activeUserId) === String(user.id)
+                        ? "active"
+                        : ""
+                }"
+                data-user-id="${escapeHTML(user.id)}"
+            >
 
-                ${unreadCount > 0 ? `  
-                    <span class="conversation-unread-badge">  
-                        ${  
-                            unreadCount > 99  
-                                ? "99+"  
-                                : unreadCount  
-                        }  
-                    </span>  
-                ` : ""}  
+                <div class="chat-avatar">
+                    ${avatar}
+                </div>
 
-            </button>  
-        `;  
-    }).join("");  
+                <div class="chat-conversation-info">
+                    <h4>${escapeHTML(user.name)}</h4>
+                    <p>${escapeHTML(preview)}</p>
+                </div>
 
-    list.querySelectorAll("[data-user-id]")  
-        .forEach(button => {  
-            button.addEventListener("click", () => {  
-                openConversation(button.dataset.userId);  
-            });  
-        });  
-}  
+                ${unreadCount > 0 ? `
+                    <span class="conversation-unread-badge">
+                        ${unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                ` : ""}
 
+            </button>
+        `;
+    }).join("");
+
+    list.querySelectorAll("[data-user-id]").forEach(button => {
+        button.addEventListener("click", () => {
+            openConversation(button.dataset.userId);
+        });
+    });
+}
+
+// --------------------------------------------------
+// UNIFIED CHAT + STUDENT SEARCH
+// --------------------------------------------------
+
+async function performUnifiedSearch(query) {
+    const list = document.getElementById("chatConversationList");
+
+    if (!list) return;
+
+    chatSearchQuery = query.trim();
+
+    const requestId = ++chatSearchRequestId;
+
+    // Immediately filter existing conversations.
+    renderConversations(chatSearchQuery);
+
+    // Only search the server after 2 characters.
+    if (chatSearchQuery.length < 2) return;
+
+    try {
+        const result = await apiRequest(
+            `/profile/search?q=${encodeURIComponent(chatSearchQuery)}`
+        );
+
+        // Ignore outdated responses.
+        if (requestId !== chatSearchRequestId) return;
+
+        const users = result.users || [];
+
+        const existingUserIds = new Set(
+            conversations.map(conversation =>
+                String(conversation.otherUser?.id)
+            )
+        );
+
+        // Do not show existing conversations twice.
+        const newStudents = users.filter(user =>
+            !existingUserIds.has(String(user.id))
+        );
+
+        if (!newStudents.length) {
+            if (!list.innerHTML.trim()) {
+                list.innerHTML = `
+                    <p class="chat-message-placeholder">
+                        No matching students found.
+                    </p>
+                `;
+            }
+
+            return;
+        }
+
+        const heading = document.createElement("div");
+
+        heading.className = "chat-search-section-heading";
+        heading.textContent = "New students";
+
+        const resultsContainer = document.createElement("div");
+
+        resultsContainer.innerHTML = newStudents.map(user => {
+            const profileImage = user.profile?.profileImage;
+
+            const avatar = profileImage
+                ? `
+                    <img
+                        src="${escapeHTML(getMediaUrl(profileImage))}"
+                        alt=""
+                        style="width:100%;height:100%;object-fit:cover;border-radius:50%;"
+                    >
+                `
+                : escapeHTML(
+                    user.name?.charAt(0).toUpperCase() || "U"
+                );
+
+            return `
+                <button
+                    type="button"
+                    class="chat-conversation"
+                    data-student-id="${escapeHTML(user.id)}"
+                >
+
+                    <div class="chat-avatar">
+                        ${avatar}
+                    </div>
+
+                    <div class="chat-conversation-info">
+                        <h4>${escapeHTML(user.name)}</h4>
+                        <p>${escapeHTML(user.college || "Student")}</p>
+                    </div>
+
+                    <span class="chat-search-action">
+                        Message
+                    </span>
+
+                </button>
+            `;
+        }).join("");
+
+        list.appendChild(heading);
+        list.appendChild(resultsContainer);
+
+        resultsContainer.querySelectorAll("[data-student-id]")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    const user = newStudents.find(
+                        item =>
+                            String(item.id) === button.dataset.studentId
+                    );
+
+                    if (user) {
+                        openConversation(user.id, user);
+                    }
+                });
+            });
+
+        if (window.lucide) lucide.createIcons();
+
+    } catch (error) {
+        if (requestId !== chatSearchRequestId) return;
+
+        console.error("Unified chat search failed:", error);
+
+        const errorElement = document.createElement("p");
+
+        errorElement.className = "chat-message-placeholder";
+        errorElement.textContent = error.message;
+
+        list.appendChild(errorElement);
+    }
+}
+    
 async function openConversation(  
     userId,  
     userDetails = null  
@@ -1861,12 +1989,35 @@ function initialize() {
             }  
         });  
 
-        // New chat  
-        document.getElementById("newChatBtn")  
-            ?.addEventListener(  
-                "click",  
-                showStudentSearch  
-            );  
+        // Unified conversation and student search
+
+const chatSearchInput = document.getElementById("chatSearch");
+
+let chatSearchTimer;
+
+chatSearchInput?.addEventListener("input", event => {
+    clearTimeout(chatSearchTimer);
+
+    const query = event.target.value.trim();
+
+    chatSearchTimer = setTimeout(() => {
+        performUnifiedSearch(query);
+    }, 300);
+});
+
+// Plus button focuses the existing search bar.
+
+document.getElementById("newChatBtn")
+    ?.addEventListener("click", () => {
+
+        chatSearchInput?.focus();
+
+        chatSearchInput?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+
+    });  
 
         // Send message form  
         document.getElementById("chatMessageForm")  
