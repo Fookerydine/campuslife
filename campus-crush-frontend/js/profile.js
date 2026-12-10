@@ -454,6 +454,21 @@ if (profileCover) {
     profileCover.style.backgroundPosition = "center";
     profileCover.style.backgroundRepeat = "no-repeat";
 }
+
+    const editAvatarPreview = document.getElementById("editProfileAvatarPreview");
+const editCoverPreview = document.getElementById("editCoverPreview");
+
+if (editAvatarPreview) {
+    editAvatarPreview.src = profile.profileImage
+        ? campusImageUrl(profile.profileImage)
+        : campusAvatarDataUrl(profile.name);
+}
+
+if (editCoverPreview) {
+    editCoverPreview.style.backgroundImage = profile.coverImage
+        ? `url("${campusImageUrl(profile.coverImage)}")`
+        : "none";
+}
 }
 
 
