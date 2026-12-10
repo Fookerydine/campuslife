@@ -178,7 +178,11 @@ if (users.length > 0) {
                 );
             };
 
-            profileCard.appendChild(avatar);
+            const profileName = document.createElement("span");
+profileName.className = "explore-profile-name";
+profileName.textContent = user.name || "Campus Student";
+
+profileCard.append(avatar, profileName);
 
             profileCard.addEventListener("click", () => {
 
