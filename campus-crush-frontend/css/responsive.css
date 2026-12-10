@@ -159,3 +159,74 @@
     }
 
 }
+
+/* PROFILE PAGE HEADER */
+
+.profile-only-header {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    .profile-only-header {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        width: 100%;
+        height: 70px;
+        padding: 0 16px;
+        background: var(--card-bg, #ffffff);
+        border-bottom: 1px solid var(--border-color, #eeeeee);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    .profile-only-header .header-actions {
+        display: flex;
+        align-items: center;
+    }
+
+    .profile-only-header .header-actions:last-child {
+        justify-content: flex-end;
+    }
+
+    .profile-only-header .header-logo {
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .profile-only-header .header-logo h2 {
+        margin: 0;
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .profile-only-header .header-create-btn {
+        width: 48px;
+        height: 44px;
+        border: none;
+        border-radius: 12px;
+        background: #2563eb;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .profile-only-header .header-create-btn i {
+        width: 25px;
+        height: 25px;
+    }
+
+    .profile-only-header .mobile-header-menu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+    }
+
+}
