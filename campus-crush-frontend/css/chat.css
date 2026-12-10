@@ -1284,3 +1284,36 @@
 .unread-chat-badge {
     margin-left: auto;
 }
+
+/* Unified chat search */
+
+.chat-search-section-heading {
+    padding: 16px 12px 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #8b8fa3;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+.chat-search-action {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: #7c5cff;
+    white-space: nowrap;
+}
+
+.chat-search input {
+    width: 100%;
+    outline: none;
+}
+
+.chat-search input:focus {
+    border-color: #7c5cff;
+}
+
+.chat-search-section-heading + div {
+    display: flex;
+    flex-direction: column;
+}
