@@ -58,6 +58,12 @@ if (targetPage) {
     targetPage.style.display = "block";
 }
 
+// Identify whether the Home page is active
+document.body.classList.toggle(
+    "home-page-active",
+    pageName === "home"
+);
+
 // Remember the current page after navigation.
 // Public profiles are excluded because their user ID is also required.
 if (
