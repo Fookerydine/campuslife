@@ -64,3 +64,98 @@
     }
 
 }
+
+/* =====================================
+   MOBILE INSTAGRAM-STYLE HEADER
+===================================== */
+
+.mobile-header-menu-btn,
+.mobile-header-menu {
+    display: none;
+}
+
+@media (max-width: 768px) {
+
+    .home-only-header {
+        display: flex;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        width: 100%;
+        height: 58px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        background: #ffffff;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .header-logo h2 {
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .header-logo h2 span {
+        color: #8b5cf6;
+    }
+
+    .mobile-header-menu-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .desktop-header-notification {
+        display: none !important;
+    }
+
+    /* DROPDOWN MENU */
+
+    .mobile-header-menu {
+        position: fixed;
+        top: 58px;
+        right: 12px;
+        width: 230px;
+        max-height: calc(100vh - 90px);
+        overflow-y: auto;
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16);
+        padding: 10px;
+        z-index: 2000;
+    }
+
+    .mobile-header-menu.open {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mobile-header-menu a {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px 12px;
+        border-radius: 8px;
+        color: #222222;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .mobile-header-menu a i {
+        width: 20px;
+        height: 20px;
+    }
+
+    .mobile-header-menu a:active,
+    .mobile-header-menu a:hover {
+        background: #f2efff;
+        color: #7c3aed;
+    }
+
+}
