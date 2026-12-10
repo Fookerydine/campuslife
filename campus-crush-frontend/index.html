@@ -133,41 +133,108 @@
         <main class="main-content">
 
            <!-- Header: visible only on Home -->
+<!-- RESPONSIVE CAMPUSLIFE HEADER -->
+
 <header class="top-header home-only-header" id="homeTopHeader">
 
     <div class="header-actions">
+
         <button
             type="button"
             class="header-create-btn"
             id="universalCreateBtn"
+            aria-label="Create"
         >
             <i data-lucide="plus"></i>
         </button>
+
     </div>
 
     <div class="header-logo">
         <h2>Campus<span>Life</span></h2>
-        </div>
+    </div>
 
     <div class="header-actions">
 
+        <!-- DESKTOP NOTIFICATION BUTTON -->
+
         <button
             type="button"
-            class="icon-btn notification-bell-btn"
+            class="icon-btn notification-bell-btn desktop-header-notification"
             onclick="showAppPage('notifications')"
             aria-label="Open notifications"
         >
             <i data-lucide="bell"></i>
+
             <span
                 class="notification-badge"
                 id="headerNotificationBadge"
                 style="display: none;"
             >0</span>
+
+        </button>
+
+        <!-- MOBILE MENU BUTTON -->
+
+        <button
+            type="button"
+            class="icon-btn mobile-header-menu-btn"
+            id="mobileHeaderMenuBtn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+        >
+            <i data-lucide="menu"></i>
         </button>
 
     </div>
 
 </header>
+
+<!-- MOBILE NAVIGATION MENU -->
+
+<div class="mobile-header-menu" id="mobileHeaderMenu">
+
+    <a href="#" data-page="home">
+        <i data-lucide="home"></i>
+        Home
+    </a>
+
+    <a href="#" data-page="explore">
+        <i data-lucide="compass"></i>
+        Explore
+    </a>
+
+    <a href="#" data-page="chat">
+        <i data-lucide="message-circle"></i>
+        Chats
+    </a>
+
+    <a href="#" data-page="campus">
+        <i data-lucide="users"></i>
+        Campus & Societies
+    </a>
+
+    <a href="#" data-page="matching">
+        <i data-lucide="heart"></i>
+        Connect
+    </a>
+
+    <a href="#" data-page="notifications">
+        <i data-lucide="bell"></i>
+        Notifications
+    </a>
+
+    <a href="#" data-page="saved">
+        <i data-lucide="bookmark"></i>
+        Saved Posts
+    </a>
+
+    <a href="#" data-page="profile">
+        <i data-lucide="user-round"></i>
+        Profile
+    </a>
+
+</div>
 
             <!-- Page Content -->
             <section class="page-content" id="pageContent">
@@ -603,54 +670,23 @@
 </section>
 
 <!-- PROFILE PAGE -->
+<!-- PROFILE PAGE -->
 <section class="profile-page" id="profilePage" style="display: none;">
 
-    <div class="profile-cover" id="profileCover">
-
-    <button
-        type="button"
-        class="edit-cover-btn"
-        id="editCoverBtn"
-    >
-        <i data-lucide="camera"></i>
-        Edit Cover
-    </button>
-
-    <button
-    type="button"
-    class="remove-cover-btn"
-    id="removeCoverBtn"
->
-    <i data-lucide="trash-2"></i>
-    Remove Cover
-</button>
-
-    <input
-        type="file"
-        id="coverInput"
-        accept="image/jpeg,image/png,image/webp"
-        hidden
-    >
-
-</div>
+    <div class="profile-cover" id="profileCover"></div>
 
     <div class="profile-main">
 
         <div class="profile-top">
 
             <div class="profile-avatar-wrapper">
-    <img
-        src="https://i.pravatar.cc/150?img=12"
-        alt="Profile picture"
-        id="profileAvatar"
-        class="profile-avatar"
-    ><button class="edit-avatar-btn" id="editAvatarBtn" title="Change profile picture">
-    <i data-lucide="camera"></i>
-</button>
-
-<input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
-
-</div>
+                <img
+                    src="https://i.pravatar.cc/150?img=12"
+                    alt="Profile picture"
+                    id="profileAvatar"
+                    class="profile-avatar"
+                >
+            </div>
 
             <button class="edit-profile-btn" id="editProfileBtn">
                 <i data-lucide="edit-3"></i>
@@ -674,33 +710,32 @@
                 <span id="profileCollege">Delhi University</span>
             </div>
 
-            <!-- PROFILE INTERESTS -->
-<div class="profile-interests-section">
-    <h3>My Interests</h3>
+            <div class="profile-interests-section">
+                <h3>My Interests</h3>
 
-    <div class="profile-interests-list" id="profileInterestsList">
-        <p class="interests-empty">No interests added yet.</p>
-    </div>
-</div>
+                <div class="profile-interests-list" id="profileInterestsList">
+                    <p class="interests-empty">No interests added yet.</p>
+                </div>
+            </div>
 
             <div class="profile-stats">
 
-    <div>
-        <strong id="profilePostCount">0</strong>
-        <span>Posts</span>
-    </div>
+                <div>
+                    <strong id="profilePostCount">0</strong>
+                    <span>Posts</span>
+                </div>
 
-    <div class="profile-stat-clickable" id="openFollowers">
-        <strong id="profileFollowersCount">0</strong>
-        <span>Followers</span>
-    </div>
+                <div class="profile-stat-clickable" id="openFollowers">
+                    <strong id="profileFollowersCount">0</strong>
+                    <span>Followers</span>
+                </div>
 
-    <div class="profile-stat-clickable" id="openFollowing">
-        <strong id="profileFollowingCount">0</strong>
-        <span>Following</span>
-    </div>
+                <div class="profile-stat-clickable" id="openFollowing">
+                    <strong id="profileFollowingCount">0</strong>
+                    <span>Following</span>
+                </div>
 
-</div>
+            </div>
 
         </div>
 
@@ -1023,81 +1058,169 @@
 
 
 <!-- EDIT PROFILE MODAL -->
+<!-- EDIT PROFILE MODAL -->
+
 <div class="modal" id="editProfileModal">
+
     <div class="modal-content">
 
         <div class="modal-header">
             <h2>Edit Profile</h2>
+
             <button type="button" id="closeEditProfile">&times;</button>
         </div>
 
         <form id="editProfileForm">
-            <div class="auth-field">
-    <label for="editName">Full Name</label>
-    <input type="text" id="editName" readonly>
-</div>
 
-<div class="auth-field">
-    <label for="editEmail">Email</label>
-    <input type="email" id="editEmail" readonly>
-</div>
+            <!-- PROFILE PHOTO SETTINGS -->
 
-<div class="auth-field">
-    <label for="editBio">Bio</label>
-    <textarea id="editBio" maxlength="500" rows="3"></textarea>
-</div>
+            <div class="profile-edit-section">
 
-<div class="auth-field">
-    <label for="editCourse">Course</label>
-    <input type="text" id="editCourse" maxlength="100">
-</div>
+                <h3>Profile Picture</h3>
 
-<div class="auth-field">
-    <label for="editGraduationYear">Graduation Year</label>
-    <input type="number" id="editGraduationYear" min="2020" max="2100">
-</div>
+                <div class="profile-edit-media">
 
-<!-- EDIT PROFILE INTERESTS -->
+                    <img
+                        id="editProfileAvatarPreview"
+                        src=""
+                        alt="Profile preview"
+                    >
 
-<div class="auth-field">
-    <label>My Interests</label>
+                    <div>
+                        <button type="button" id="editAvatarBtn">
+                            <i data-lucide="camera"></i>
+                            Change Picture
+                        </button>
 
-    <div id="editInterestsList" class="edit-interests-list">
-        <!-- Interests will load here -->
+                        <button
+                            type="button"
+                            id="removeAvatarBtn"
+                            class="edit-profile-remove-image-btn"
+                        >
+                            <i data-lucide="trash-2"></i>
+                            Remove Picture
+                        </button>
+                    </div>
+
+                </div>
+
+                <input
+                    type="file"
+                    id="avatarInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+            </div>
+
+            <!-- COVER PHOTO SETTINGS -->
+
+            <div class="profile-edit-section">
+
+                <h3>Cover Photo</h3>
+
+                <div class="profile-edit-media">
+
+                    <div class="profile-edit-cover-preview" id="editCoverPreview">
+                    </div>
+
+                    <div>
+                        <button type="button" id="editCoverBtn">
+                            <i data-lucide="image"></i>
+                            Change Cover
+                        </button>
+
+                        <button
+                            type="button"
+                            id="removeCoverBtn"
+                            class="edit-profile-remove-image-btn"
+                        >
+                            <i data-lucide="trash-2"></i>
+                            Remove Cover
+                        </button>
+                    </div>
+
+                </div>
+
+                <input
+                    type="file"
+                    id="coverInput"
+                    accept="image/jpeg,image/png,image/webp"
+                    hidden
+                >
+
+            </div>
+
+            <!-- BASIC INFORMATION -->
+
+            <div class="profile-edit-section">
+
+                <h3>Personal Information</h3>
+
+                <div class="auth-field">
+                    <label for="editName">Full Name</label>
+                    <input type="text" id="editName" readonly>
+                </div>
+
+                <div class="auth-field">
+                    <label for="editEmail">Email</label>
+                    <input type="email" id="editEmail" readonly>
+                </div>
+
+                <div class="auth-field">
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" maxlength="500" rows="3"></textarea>
+                </div>
+
+                <div class="auth-field">
+                    <label for="editCourse">Course</label>
+                    <input type="text" id="editCourse" maxlength="100">
+                </div>
+
+                <div class="auth-field">
+                    <label for="editGraduationYear">Graduation Year</label>
+                    <input type="number" id="editGraduationYear" min="2020" max="2100">
+                </div>
+
+            </div>
+
+            <!-- INTERESTS -->
+
+            <div class="profile-edit-section">
+
+                <h3>My Interests</h3>
+
+                <div id="editInterestsList" class="edit-interests-list">
+                </div>
+
+                <div class="add-interest-input">
+
+                    <input
+                        type="text"
+                        id="newInterestInput"
+                        maxlength="30"
+                        placeholder="Enter an interest..."
+                    >
+
+                    <button type="button" id="addInterestBtn">
+                        Add
+                    </button>
+
+                </div>
+
+                <small>You can add up to 20 interests.</small>
+
+            </div>
+
+            <button type="submit" class="auth-button">
+                Save Changes
+            </button>
+
+        </form>
+
     </div>
 
-    <div class="add-interest-input">
-        <input
-            type="text"
-            id="newInterestInput"
-            maxlength="30"
-            placeholder="Enter an interest..."
-        >
-
-        <button type="button" id="addInterestBtn">
-            Add
-        </button>
-    </div>
-
-    <small>You can add up to 20 interests.</small>
 </div>
-
-<button
-    type="button"
-    id="removeAvatarBtn"
-    class="edit-profile-remove-image-btn"
->
-    <i data-lucide="trash-2"></i>
-    Remove Profile Picture
-</button>
-
-<button type="submit" class="auth-button">
-    Save Changes
-</button>
-
-</form>
-    </div>
-    </div>
 
 <!-- INSTAGRAM STYLE POST VIEWER PAGE -->
 
@@ -1728,7 +1851,78 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
 
+    const menuButton = document.getElementById("mobileHeaderMenuBtn");
+    const mobileMenu = document.getElementById("mobileHeaderMenu");
+
+    if (!menuButton || !mobileMenu) return;
+
+    function closeMobileMenu() {
+        mobileMenu.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+
+        menuButton.innerHTML = '<i data-lucide="menu"></i>';
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    }
+
+    menuButton.addEventListener("click", event => {
+        event.stopPropagation();
+
+        const isOpen = mobileMenu.classList.toggle("open");
+
+        menuButton.setAttribute("aria-expanded", String(isOpen));
+
+        menuButton.innerHTML = isOpen
+            ? '<i data-lucide="x"></i>'
+            : '<i data-lucide="menu"></i>';
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    });
+
+    mobileMenu.addEventListener("click", event => {
+
+        const link = event.target.closest("[data-page]");
+
+        if (!link) return;
+
+        event.preventDefault();
+
+        const page = link.dataset.page;
+
+        closeMobileMenu();
+
+        if (typeof window.showAppPage === "function") {
+            window.showAppPage(page);
+        }
+
+    });
+
+    document.addEventListener("click", event => {
+
+        if (
+            !mobileMenu.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
+            closeMobileMenu();
+        }
+
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
+            closeMobileMenu();
+        }
+    });
+
+});
+</script>
 
 </body>
 </html>
