@@ -132,11 +132,11 @@
         <!-- Main Content -->
         <main class="main-content">
 
-            <!-- Header -->
-<header class="top-header">
+           <!-- Header: visible only on Home -->
+<header class="top-header home-only-header" id="homeTopHeader">
 
-    <div class="mobile-logo">
-       <a href="../pages/login.html"> <h2>Campus<span>Life</span></h2></a>
+    <div class="header-logo">
+        <h2>Campus<span>Life</span></h2>
     </div>
 
     <div class="header-actions">
@@ -148,11 +148,21 @@
             aria-label="Open notifications"
         >
             <i data-lucide="bell"></i>
-            <span class="notification-badge" id="headerNotificationBadge"
-                  style="display: none;">0</span>
+            <span
+                class="notification-badge"
+                id="headerNotificationBadge"
+                style="display: none;"
+            >0</span>
         </button>
 
-        
+        <button
+            type="button"
+            class="header-create-btn"
+            id="universalCreateBtn"
+        >
+            <i data-lucide="plus"></i>
+            <span>Create</span>
+        </button>
 
     </div>
 
