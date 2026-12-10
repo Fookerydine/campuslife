@@ -572,17 +572,21 @@ async function loadStoryLikers(story) {
     }
 }
 
-    // DISPLAY CURRENT STORY
+   function displayCurrentStory() {
+    clearTimeout(storyTimer);
 
-    function displayCurrentStory() {
+    const story = stories[currentStoryIndex];
 
-        clearTimeout(storyTimer);
+    if (!story) {
+        closeStoryViewer();
+        return;
+    }
 
-        // Show Delete button only for the story owner
-if (deleteStoryBtn) {
-    deleteStoryBtn.style.display =
-        Number(story.userId) === currentUserId ? "flex" : "none";
-}
+    // Show Delete button only to the story owner
+    if (deleteStoryBtn) {
+        deleteStoryBtn.style.display =
+            Number(story.userId) === currentUserId ? "flex" : "none";
+    }
 
         // Display image or video
 viewerVideo.pause();
@@ -664,7 +668,7 @@ userStories.forEach((item, index) => {
     }
 
     if (index === userStoryIndex) {
-        fill.style.transition = `width ${STORY_DURATION}ms linear`;
+        fill.style.transition = `width ${currentStoryDuration}ms linear`;
 
         requestAnimationFrame(() => {
             fill.style.width = "100%";
@@ -677,7 +681,7 @@ userStories.forEach((item, index) => {
 
         storyTimer = setTimeout(() => {
             nextStory();
-        }, STORY_DURATION);
+        }, currentStoryDuration);
 
     }
 
