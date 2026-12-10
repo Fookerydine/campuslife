@@ -6,6 +6,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const exploreSearch = document.getElementById("exploreSearch");
 
     const exploreResults = document.getElementById("exploreResults");
+    // Student profile search results
+const exploreProfileResults = document.createElement("div");
+exploreProfileResults.id = "exploreProfileResults";
+exploreProfileResults.className = "explore-profile-results";
+
+exploreResults.parentNode.insertBefore(
+    exploreProfileResults,
+    exploreResults
+);
     const noResults = document.getElementById("noResults");
 
     const topicButtons = document.querySelectorAll(".topic-btn");
@@ -93,16 +102,110 @@ function showSavedPage() {
     displaySavedPosts();
 }
 
-    // DISPLAY EXPLORE POSTS
+    let exploreSearchRequestId = 0;
 
-   function displayExplorePosts() {
+async function searchExploreProfiles(query) {
 
-    const posts = shuffleExplorePosts(window.campusPosts || []);
+    const requestId = ++exploreSearchRequestId;
+
+    exploreProfileResults.innerHTML = "";
+
+    if (query.length < 2) return;
+
     const token = localStorage.getItem("campusToken");
 
-    const currentUser = JSON.parse(
-        localStorage.getItem("campusUser") || "null"
-    );
+    if (!token) return;
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE_URL}/profile/search?q=${encodeURIComponent(query)}`,
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to search students.");
+        }
+
+        // Ignore outdated search responses
+if (requestId !== exploreSearchRequestId) return;
+
+const users = data.users || [];
+
+if (users.length > 0) {
+    noResults.style.display = "none";
+}
+
+        if (users.length === 0) return;
+
+        const heading = document.createElement("h3");
+        heading.className = "explore-section-heading";
+        heading.textContent = "People";
+
+        exploreProfileResults.appendChild(heading);
+
+        const profileGrid = document.createElement("div");
+        profileGrid.className = "explore-profile-grid";
+
+        users.forEach(user => {
+
+            const profileCard = document.createElement("button");
+            profileCard.type = "button";
+            profileCard.className = "explore-profile-card";
+
+            const avatar = document.createElement("img");
+
+            const profileImage =
+                user.details?.profileImage ||
+                user.profileImage ||
+                user.avatar;
+
+            avatar.src = profileImage
+                ? campusImageUrl(profileImage)
+                : campusAvatarDataUrl(user.name || "Student");
+
+            avatar.alt = "Student profile";
+
+            avatar.onerror = () => {
+                avatar.src = campusAvatarDataUrl(
+                    user.name || "Student"
+                );
+            };
+
+            profileCard.appendChild(avatar);
+
+            profileCard.addEventListener("click", () => {
+
+                if (window.openPublicProfile) {
+                    window.openPublicProfile(user.id);
+                }
+
+            });
+
+            profileGrid.appendChild(profileCard);
+
+        });
+
+        exploreProfileResults.appendChild(profileGrid);
+
+    } catch (error) {
+
+        console.error("Explore profile search error:", error);
+
+    }
+}
+
+    // DISPLAY EXPLORE POSTS
+
+  function displayExplorePosts() {
+
+    const posts = shuffleExplorePosts(window.campusPosts || []);
 
     const searchTerm = exploreSearch.value.trim().toLowerCase();
 
@@ -112,7 +215,7 @@ function showSavedPage() {
 
         const searchableText = [
             authorName,
-            post.caption
+            post.caption || ""
         ].join(" ").toLowerCase();
 
         const matchesSearch = searchableText.includes(searchTerm);
@@ -127,14 +230,13 @@ function showSavedPage() {
         };
 
         const keyword = topicKeywords[selectedTopic];
+
         const matchesTopic = !keyword || keyword.test(searchableText);
 
         return matchesSearch && matchesTopic;
     });
 
     exploreResults.innerHTML = "";
-
-    noResults.style.display = filteredPosts.length === 0 ? "block" : "none";
 
     filteredPosts.forEach(post => {
 
@@ -144,119 +246,27 @@ function showSavedPage() {
         card.dataset.postId = post.id;
         card.style.cursor = "pointer";
 
+        // Display only post media
         if (post.image) {
-    const media = createExplorePostMedia(post, "grid");
-    card.appendChild(media);
-}
 
-        const details = document.createElement("div");
-        details.className = "explore-card-details";
+            const media = createExplorePostMedia(post, "grid");
 
-        // AUTHOR ROW
-        const authorRow = document.createElement("div");
-        authorRow.className = "explore-author-row";
+            card.appendChild(media);
 
-        const username = document.createElement("h3");
-username.textContent = post.user?.name || "Campus Student";
-
-username.style.cursor = "pointer";
-
-username.addEventListener("click", event => {
-    event.stopPropagation();
-
-    if (window.openPublicProfile) {
-        window.openPublicProfile(post.userId);
-    }
-});
-
-authorRow.appendChild(username);
-
-        // FOLLOW BUTTON
-        if (
-            currentUser &&
-            Number(currentUser.id) !== Number(post.userId)
-        ) {
-
-            const followButton = document.createElement("button");
-
-            followButton.type = "button";
-            followButton.className = "explore-follow-button";
-
-            let isFollowing = Boolean(post.isFollowing);
-
-            function updateFollowButton() {
-                followButton.textContent = isFollowing
-                    ? "Following"
-                    : "Follow";
-
-                followButton.classList.toggle("following", isFollowing);
-            }
-
-            updateFollowButton();
-
-            followButton.addEventListener("click", async event => {
-
-                event.stopPropagation();
-
-                if (!token) {
-                    alert("Please log in to follow users.");
-                    return;
-                }
-
-                followButton.disabled = true;
-
-                try {
-
-                    const response = await fetch(
-                        `${API_BASE_URL}/follows/${post.userId}/toggle`,
-                        {
-                            method: "POST",
-                            headers: {
-                                Authorization: `Bearer ${token}`
-                            }
-                        }
-                    );
-
-                    const data = await response.json();
-
-                    if (!response.ok) {
-                        throw new Error(
-                            data.message || "Unable to update follow status."
-                        );
-                    }
-
-                    isFollowing = data.following;
-                    post.isFollowing = isFollowing;
-
-                    updateFollowButton();
-
-                } catch (error) {
-
-                    console.error("Explore follow error:", error);
-                    alert(error.message);
-
-                } finally {
-                    followButton.disabled = false;
-                }
-
-            });
-
-            authorRow.appendChild(followButton);
         }
-
-        const college = document.createElement("p");
-        college.textContent = "Campus Community";
-
-        const caption = document.createElement("p");
-        caption.className = "explore-caption";
-        caption.textContent = post.caption || "";
-
-        details.append(authorRow, college, caption);
-        card.appendChild(details);
 
         exploreResults.appendChild(card);
 
     });
+
+    // Show no-results message only if there are no posts
+    // and no profile results.
+    const hasProfiles = exploreProfileResults.children.length > 0;
+
+    noResults.style.display =
+        filteredPosts.length === 0 && !hasProfiles
+            ? "block"
+            : "none";
 }
 
 // DISPLAY SAVED POSTS
@@ -723,7 +733,23 @@ document.querySelectorAll('[data-page="saved"]').forEach(link => {
 
     // EXPLORE SEARCH
 
-    exploreSearch.addEventListener("input", displayExplorePosts);
+    let exploreSearchTimer;
+
+exploreSearch.addEventListener("input", () => {
+
+    const query = exploreSearch.value.trim();
+
+    clearTimeout(exploreSearchTimer);
+
+    // Search posts immediately
+    displayExplorePosts();
+
+    // Search profiles with a small delay
+    exploreSearchTimer = setTimeout(() => {
+        searchExploreProfiles(query);
+    }, 350);
+
+});
 
 
     // TOPIC FILTERS
