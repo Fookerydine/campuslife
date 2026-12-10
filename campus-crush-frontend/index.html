@@ -675,6 +675,7 @@
 
     <div class="profile-cover" id="profileCover"></div>
 
+    <div class="profile-layout">
     <div class="profile-main">
 
         <div class="profile-top">
@@ -755,6 +756,102 @@
             </div>
 
         </div>
+
+    </div>
+
+<!-- RIGHT: PROFILE SIDEBAR -->
+    <aside class="profile-sidebar">
+
+        <!-- ACCOUNT OVERVIEW -->
+        <div class="profile-sidebar-card">
+
+            <h3>
+                <i data-lucide="user-round"></i>
+                Account Overview
+            </h3>
+
+            <div class="profile-sidebar-item">
+                <span>Account</span>
+                <strong>Active</strong>
+            </div>
+
+            <div class="profile-sidebar-item">
+                <span>College</span>
+                <strong id="sidebarCollegeStatus">Loading...</strong>
+            </div>
+
+            <div class="profile-sidebar-item">
+                <span>Profile</span>
+                <strong id="sidebarProfileStatus">Available</strong>
+            </div>
+
+        </div>
+
+        <!-- INTERESTS -->
+        <div class="profile-sidebar-card">
+
+            <h3>
+                <i data-lucide="heart"></i>
+                Your Interests
+            </h3>
+
+            <div id="sidebarInterests" class="sidebar-interests">
+                <span>No interests added yet.</span>
+            </div>
+
+        </div>
+
+        <!-- PROFILE TIPS -->
+        <div class="profile-sidebar-card">
+
+            <h3>
+                <i data-lucide="lightbulb"></i>
+                Profile Tips
+            </h3>
+
+            <div class="profile-tip">
+                <i data-lucide="camera"></i>
+                <p>Add a profile picture so other students can recognize you.</p>
+            </div>
+
+            <div class="profile-tip">
+                <i data-lucide="image"></i>
+                <p>Add a cover photo to personalize your profile.</p>
+            </div>
+
+            <div class="profile-tip">
+                <i data-lucide="message-circle"></i>
+                <p>Write a short bio to introduce yourself.</p>
+            </div>
+
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="profile-sidebar-card">
+
+            <h3>
+                <i data-lucide="settings"></i>
+                Quick Actions
+            </h3>
+
+            <button type="button" id="sidebarEditProfile">
+                <i data-lucide="edit-3"></i>
+                Edit Profile
+            </button>
+
+            <button type="button" id="sidebarSavedPosts">
+                <i data-lucide="bookmark"></i>
+                Saved Posts
+            </button>
+
+            <button type="button" id="sidebarNotifications">
+                <i data-lucide="bell"></i>
+                Notifications
+            </button>
+
+        </div>
+
+    </aside>
 
     </div>
 
