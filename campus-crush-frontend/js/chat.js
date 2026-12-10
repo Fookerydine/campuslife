@@ -596,7 +596,11 @@ async function loadConversations() {
 
         conversations = result.data || [];  
 
-        renderConversations();  
+        renderConversations(chatSearchQuery);
+
+if (chatSearchQuery.length >= 2) {
+    performUnifiedSearch(chatSearchQuery);
+}  
         updateUnreadChatBadges();  
 
     } catch (error) {  
