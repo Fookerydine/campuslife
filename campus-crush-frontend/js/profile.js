@@ -1260,6 +1260,30 @@ editInterestsBtn.addEventListener("click", loadProfileInterests);
 
     });
 
+    document.addEventListener("DOMContentLoaded", () => {
+
+    const editButton = document.getElementById("sidebarEditProfile");
+    const savedButton = document.getElementById("sidebarSavedPosts");
+    const notificationButton = document.getElementById("sidebarNotifications");
+
+    editButton?.addEventListener("click", () => {
+        document.getElementById("editProfileBtn")?.click();
+    });
+
+    savedButton?.addEventListener("click", () => {
+        if (typeof window.showAppPage === "function") {
+            window.showAppPage("saved");
+        }
+    });
+
+    notificationButton?.addEventListener("click", () => {
+        if (typeof window.showAppPage === "function") {
+            window.showAppPage("notifications");
+        }
+    });
+
+});
+
     loadMyProfile();
     loadProfileInterests();
 
