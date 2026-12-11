@@ -74,6 +74,7 @@ app.use("/api/societies", require("./routes/societyRoutes"));
 app.use("/api/verification", require("./routes/verificationRoutes"));
 app.use("/api/verification/college", require("./routes/collegeVerificationRoutes"));
 app.use("/api/admin/verification", require("./routes/adminVerificationRoutes"));
+app.use("/api/admin/colleges", require("./routes/adminCollegeRoutes"));
 app.use("/api/admin/users", require("./routes/adminUserRoutes"));
 app.use("/api/notifications", require("./routes/notificationRoutes"));
 
