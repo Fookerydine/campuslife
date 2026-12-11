@@ -506,24 +506,48 @@ document.addEventListener("DOMContentLoaded", () => {
                 studentContainer.style.alignItems = "center";
                 studentContainer.style.gap = "10px";
 
-                const avatar = document.createElement("img");
-
-                avatar.alt = "Student profile";
-                avatar.style.width = "42px";
-                avatar.style.height = "42px";
-                avatar.style.borderRadius = "50%";
-                avatar.style.objectFit = "cover";
-
                 const imageUrl = getProfileImageUrl(
-                    student.profile?.profileImage
-                );
+    student.profile?.profileImage
+);
 
-                avatar.src = imageUrl || "../assets/default-avatar.png";
+const avatar = document.createElement("div");
 
-                avatar.onerror = () => {
-                    avatar.onerror = null;
-                    avatar.src = "../assets/default-avatar.png";
-                };
+avatar.style.width = "42px";
+avatar.style.height = "42px";
+avatar.style.minWidth = "42px";
+avatar.style.borderRadius = "50%";
+avatar.style.display = "flex";
+avatar.style.alignItems = "center";
+avatar.style.justifyContent = "center";
+avatar.style.overflow = "hidden";
+avatar.style.fontSize = "18px";
+avatar.style.fontWeight = "600";
+avatar.style.background = "#e8e0ff";
+avatar.style.color = "#6941c6";
+
+if (imageUrl) {
+
+    const img = document.createElement("img");
+
+    img.src = imageUrl;
+    img.alt = student.name || "Student";
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+
+    img.onerror = () => {
+        avatar.innerHTML = "";
+        avatar.textContent =
+            (student.name || "U").trim().charAt(0).toUpperCase();
+    };
+
+    avatar.appendChild(img);
+
+} else {
+
+    avatar.textContent =
+        (student.name || "U").trim().charAt(0).toUpperCase();
+}
 
                 const name = document.createElement("span");
                 name.textContent = student.name || "Unknown Student";
