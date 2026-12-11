@@ -214,9 +214,135 @@
 </section>
 
     <section id="colleges" class="admin-section">
-        <h2>College Management</h2>
-        <p>College management panel will be added next.</p>
-    </section>
+
+    <div class="section-heading">
+        <div>
+            <h2>College Management</h2>
+            <p>Add, update and manage colleges registered on Campus Life.</p>
+        </div>
+
+        <button id="addCollegeBtn" class="admin-button" type="button">
+            + Add College
+        </button>
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <div class="user-management-toolbar">
+
+        <input
+            type="search"
+            id="collegeSearch"
+            placeholder="Search college, city or state..."
+            autocomplete="off"
+        >
+
+        <select id="collegeStatusFilter">
+            <option value="ALL">All Colleges</option>
+            <option value="ACTIVE">Active Colleges</option>
+            <option value="INACTIVE">Inactive Colleges</option>
+        </select>
+
+        <button id="refreshColleges" class="admin-button" type="button">
+            Refresh
+        </button>
+
+    </div>
+
+    <div id="collegesMessage"></div>
+
+    <!-- COLLEGE TABLE -->
+    <div class="table-container">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>College Name</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>Students</th>
+                    <th>Verifications</th>
+                    <th>Societies</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="collegesTableBody">
+                <tr>
+                    <td colspan="8">Loading colleges...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- ADD / EDIT COLLEGE MODAL -->
+<div id="collegeModal" class="id-card-modal" hidden>
+
+    <div class="id-card-modal-content">
+
+        <div class="id-card-modal-header">
+            <h2 id="collegeModalTitle">Add College</h2>
+
+            <button id="closeCollegeModal" type="button">
+                &times;
+            </button>
+        </div>
+
+        <form id="collegeForm">
+
+            <input type="hidden" id="collegeId">
+
+            <div class="form-group">
+                <label for="collegeName">College Name</label>
+                <input
+                    type="text"
+                    id="collegeName"
+                    maxlength="150"
+                    required
+                    placeholder="Enter college name"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="collegeCity">City</label>
+                <input
+                    type="text"
+                    id="collegeCity"
+                    maxlength="100"
+                    required
+                    placeholder="Enter city"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="collegeState">State</label>
+                <input
+                    type="text"
+                    id="collegeState"
+                    maxlength="100"
+                    required
+                    placeholder="Enter state"
+                >
+            </div>
+
+            <button
+                type="submit"
+                id="saveCollegeBtn"
+                class="admin-button"
+            >
+                Save College
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
 
     <section id="activity" class="admin-section">
         <h2>Admin Activity</h2>
