@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
         user = JSON.parse(storedUser);
     } catch (error) {
-        sessionStorage.clear();
+        localStorage.removeItem("campusToken");
+        localStorage.removeItem("campusUser");
         window.location.href = "login.html";
         return;
     }
@@ -27,6 +28,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("adminName").textContent =
         user.name || "Administrator";
+
+    // =====================================================
+    // EXISTING VERIFICATION ELEMENTS
+    // =====================================================
 
     const requestsBody = document.getElementById(
         "verificationRequestsBody"
@@ -41,7 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let currentObjectUrl = null;
 
+    // =====================================================
     // API REQUEST HELPER
+    // =====================================================
+
     async function apiRequest(endpoint, options = {}) {
 
         const response = await fetch(
@@ -56,7 +64,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         );
 
-        const data = await response.json();
+        let data = {};
+
+        try {
+            data = await response.json();
+        } catch (_) {
+            // Handles empty or non-JSON responses.
+        }
 
         if (!response.ok) {
             throw new Error(
@@ -67,10 +81,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return data;
     }
 
-    // LOAD DASHBOARD STATISTICS
+    // =====================================================
+    // DASHBOARD STATISTICS
+    // =====================================================
+
     async function loadDashboardStats() {
 
         try {
+
             const data = await apiRequest(
                 "/admin/verification/dashboard"
             );
@@ -94,7 +112,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // LOAD PENDING VERIFICATION REQUESTS
+    // =====================================================
+    // COLLEGE VERIFICATION REQUESTS
+    // =====================================================
+
     async function loadVerificationRequests() {
 
         requestsBody.innerHTML = `
@@ -143,7 +164,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // STATUS
                 const statusCell = document.createElement("td");
-
                 const statusBadge = document.createElement("span");
 
                 statusBadge.className = "status-pending";
@@ -155,9 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // ACTIONS
                 const actionCell = document.createElement("td");
 
-                // VIEW ID CARD BUTTON
                 const viewButton = document.createElement("button");
-
                 viewButton.className = "view-id-btn";
                 viewButton.textContent = "View ID";
 
@@ -167,9 +185,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 actionCell.appendChild(viewButton);
 
-                // APPROVE BUTTON
                 const approveButton = document.createElement("button");
-
                 approveButton.className = "approve-btn";
                 approveButton.textContent = "Approve";
 
@@ -179,9 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 actionCell.appendChild(approveButton);
 
-                // REJECT BUTTON
                 const rejectButton = document.createElement("button");
-
                 rejectButton.className = "reject-btn";
                 rejectButton.textContent = "Reject";
 
@@ -192,9 +206,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 actionCell.appendChild(rejectButton);
 
                 row.appendChild(actionCell);
-
                 requestsBody.appendChild(row);
-
             });
 
         } catch (error) {
@@ -252,7 +264,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Unsupported ID card file type.");
             }
 
-            // Clean up previous preview
             if (currentObjectUrl) {
                 URL.revokeObjectURL(currentObjectUrl);
             }
@@ -260,7 +271,6 @@ document.addEventListener("DOMContentLoaded", () => {
             currentObjectUrl = URL.createObjectURL(blob);
 
             idCardFrame.src = currentObjectUrl;
-
             idCardModal.hidden = false;
 
             messageBox.textContent = "";
@@ -278,7 +288,6 @@ document.addEventListener("DOMContentLoaded", () => {
     function closeIdCardModal() {
 
         idCardModal.hidden = true;
-
         idCardFrame.src = "about:blank";
 
         if (currentObjectUrl) {
@@ -309,9 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             await apiRequest(
                 `/admin/verification/college/${id}/approve`,
-                {
-                    method: "PATCH"
-                }
+                { method: "PATCH" }
             );
 
             messageBox.textContent =
@@ -370,29 +377,492 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // REFRESH BUTTON
+    // =====================================================
+    // USER MANAGEMENT
+    // =====================================================
+
+    const usersTableBody = document.getElementById("usersTableBody");
+    const usersMessage = document.getElementById("usersMessage");
+    const userSearch = document.getElementById("userSearch");
+    const userStatusFilter = document.getElementById("userStatusFilter");
+
+    const usersPrevPage = document.getElementById("usersPrevPage");
+    const usersNextPage = document.getElementById("usersNextPage");
+    const usersPageInfo = document.getElementById("usersPageInfo");
+
+    let usersPage = 1;
+    const usersLimit = 10;
+    let usersTotalPages = 1;
+    let searchTimer = null;
+
+    // Safe date formatting
+    function formatDate(date) {
+
+        if (!date) return "N/A";
+
+        const parsedDate = new Date(date);
+
+        if (Number.isNaN(parsedDate.getTime())) {
+            return "N/A";
+        }
+
+        return parsedDate.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    // Profile image URL
+    function getProfileImageUrl(image) {
+
+        if (!image) return "";
+
+        if (
+            image.startsWith("http://") ||
+            image.startsWith("https://")
+        ) {
+            return image;
+        }
+
+        return `${API_BASE_URL.replace(/\/api\/?$/, "")}/${image.replace(/^\/+/, "")}`;
+    }
+
+    // Display user message
+    function showUsersMessage(message, color = "red") {
+
+        usersMessage.textContent = message;
+        usersMessage.style.color = color;
+    }
+
+    // Load users
+    async function loadUsers() {
+
+        usersTableBody.innerHTML = `
+            <tr>
+                <td colspan="7">Loading students...</td>
+            </tr>
+        `;
+
+        usersPrevPage.disabled = true;
+        usersNextPage.disabled = true;
+
+        try {
+
+            const search = userSearch.value.trim();
+            const status = userStatusFilter.value;
+
+            const params = new URLSearchParams({
+                page: usersPage,
+                limit: usersLimit,
+                search,
+                status
+            });
+
+            const data = await apiRequest(
+                `/admin/users?${params.toString()}`
+            );
+
+            const users = data.users || [];
+
+            // Pagination data
+            const pagination = data.pagination || {};
+
+            usersTotalPages = Math.max(
+                1,
+                Number(pagination.totalPages) || 1
+            );
+
+            usersPageInfo.textContent =
+                `Page ${usersPage} of ${usersTotalPages}`;
+
+            usersPrevPage.disabled = usersPage <= 1;
+            usersNextPage.disabled = usersPage >= usersTotalPages;
+
+            usersTableBody.innerHTML = "";
+
+            if (users.length === 0) {
+
+                usersTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7">
+                            No students found.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+            }
+
+            users.forEach(student => {
+
+                const row = document.createElement("tr");
+
+                // STUDENT PROFILE
+                const studentCell = document.createElement("td");
+
+                const studentContainer = document.createElement("div");
+                studentContainer.style.display = "flex";
+                studentContainer.style.alignItems = "center";
+                studentContainer.style.gap = "10px";
+
+                const avatar = document.createElement("img");
+
+                avatar.alt = "Student profile";
+                avatar.style.width = "42px";
+                avatar.style.height = "42px";
+                avatar.style.borderRadius = "50%";
+                avatar.style.objectFit = "cover";
+
+                const imageUrl = getProfileImageUrl(
+                    student.profile?.profileImage
+                );
+
+                avatar.src = imageUrl || "../assets/default-avatar.png";
+
+                avatar.onerror = () => {
+                    avatar.onerror = null;
+                    avatar.src = "../assets/default-avatar.png";
+                };
+
+                const name = document.createElement("span");
+                name.textContent = student.name || "Unknown Student";
+
+                studentContainer.appendChild(avatar);
+                studentContainer.appendChild(name);
+
+                studentCell.appendChild(studentContainer);
+                row.appendChild(studentCell);
+
+                // EMAIL
+                const emailCell = document.createElement("td");
+                emailCell.textContent = student.email || "N/A";
+                row.appendChild(emailCell);
+
+                // COLLEGE
+                const collegeCell = document.createElement("td");
+
+                const collegeName = student.college?.name || "Not selected";
+                const collegeLocation = [
+                    student.college?.city,
+                    student.college?.state
+                ].filter(Boolean).join(", ");
+
+                collegeCell.textContent = collegeLocation
+                    ? `${collegeName} (${collegeLocation})`
+                    : collegeName;
+
+                row.appendChild(collegeCell);
+
+                // COLLEGE VERIFICATION
+                const verificationCell = document.createElement("td");
+
+                const verificationBadge = document.createElement("span");
+
+                verificationBadge.textContent =
+                    student.isCollegeVerified ? "Verified" : "Not Verified";
+
+                verificationBadge.className =
+                    student.isCollegeVerified
+                        ? "status-approved"
+                        : "status-pending";
+
+                verificationCell.appendChild(verificationBadge);
+                row.appendChild(verificationCell);
+
+                // ACCOUNT STATUS
+                const statusCell = document.createElement("td");
+
+                const statusBadge = document.createElement("span");
+
+                statusBadge.textContent =
+                    student.isSuspended ? "Suspended" : "Active";
+
+                statusBadge.className =
+                    student.isSuspended
+                        ? "status-rejected"
+                        : "status-approved";
+
+                statusCell.appendChild(statusBadge);
+                row.appendChild(statusCell);
+
+                // JOINED DATE
+                const joinedCell = document.createElement("td");
+                joinedCell.textContent = formatDate(student.createdAt);
+                row.appendChild(joinedCell);
+
+                // ACTIONS
+                const actionCell = document.createElement("td");
+
+                const detailsButton = document.createElement("button");
+                detailsButton.className = "view-id-btn";
+                detailsButton.textContent = "Details";
+
+                detailsButton.addEventListener("click", () => {
+                    viewStudentDetails(student.id);
+                });
+
+                actionCell.appendChild(detailsButton);
+
+                const statusButton = document.createElement("button");
+
+                if (student.isSuspended) {
+
+                    statusButton.className = "approve-btn";
+                    statusButton.textContent = "Reactivate";
+
+                    statusButton.addEventListener("click", () => {
+                        reactivateStudent(student.id);
+                    });
+
+                } else {
+
+                    statusButton.className = "reject-btn";
+                    statusButton.textContent = "Suspend";
+
+                    statusButton.addEventListener("click", () => {
+                        suspendStudent(student.id);
+                    });
+                }
+
+                actionCell.appendChild(statusButton);
+                row.appendChild(actionCell);
+
+                usersTableBody.appendChild(row);
+            });
+
+        } catch (error) {
+
+            console.error("Load users error:", error);
+
+            usersTableBody.innerHTML = `
+                <tr>
+                    <td colspan="7">
+                        Could not load students: ${error.message}
+                    </td>
+                </tr>
+            `;
+
+            showUsersMessage(error.message);
+        }
+    }
+
+    // SEARCH
+    userSearch.addEventListener("input", () => {
+
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(() => {
+            usersPage = 1;
+            loadUsers();
+        }, 400);
+    });
+
+    // STATUS FILTER
+    userStatusFilter.addEventListener("change", () => {
+        usersPage = 1;
+        loadUsers();
+    });
+
+    // REFRESH USERS
+    document.getElementById("refreshUsers")
+        .addEventListener("click", () => {
+            loadUsers();
+        });
+
+    // PREVIOUS PAGE
+    usersPrevPage.addEventListener("click", () => {
+
+        if (usersPage > 1) {
+            usersPage--;
+            loadUsers();
+        }
+    });
+
+    // NEXT PAGE
+    usersNextPage.addEventListener("click", () => {
+
+        if (usersPage < usersTotalPages) {
+            usersPage++;
+            loadUsers();
+        }
+    });
+
+    // =====================================================
+    // STUDENT DETAILS
+    // =====================================================
+
+    async function viewStudentDetails(id) {
+
+        try {
+
+            const data = await apiRequest(
+                `/admin/users/${id}`
+            );
+
+            const student = data.user;
+
+            if (!student) {
+                throw new Error("Student details not found.");
+            }
+
+            const profile = student.profile || {};
+            const college = student.college || {};
+
+            const details = [
+                `Name: ${student.name || "N/A"}`,
+                `Email: ${student.email || "N/A"}`,
+                `College: ${college.name || "Not selected"}`,
+                `City: ${college.city || "N/A"}`,
+                `State: ${college.state || "N/A"}`,
+                `Course: ${profile.course || "N/A"}`,
+                `Graduation Year: ${profile.graduationYear || "N/A"}`,
+                `Bio: ${profile.bio || "N/A"}`,
+                `Age Verified: ${student.isAgeVerified ? "Yes" : "No"}`,
+                `College Verified: ${student.isCollegeVerified ? "Yes" : "No"}`,
+                `Account Status: ${student.isSuspended ? "Suspended" : "Active"}`,
+                `Suspension Reason: ${student.suspensionsReason || "N/A"}`,
+                `Joined: ${formatDate(student.createdAt)}`
+            ];
+
+            alert(details.join("\n\n"));
+
+        } catch (error) {
+
+            console.error("Student details error:", error);
+            showUsersMessage(error.message);
+        }
+    }
+
+    // =====================================================
+    // SUSPEND STUDENT
+    // =====================================================
+
+    async function suspendStudent(id) {
+
+        const reason = prompt(
+            "Enter the reason for suspending this student:"
+        );
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            alert("A suspension reason is required.");
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to suspend this student?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+            await apiRequest(
+                `/admin/users/${id}/suspend`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        reason: reason.trim()
+                    })
+                }
+            );
+
+            showUsersMessage(
+                "Student account suspended successfully.",
+                "green"
+            );
+
+            await loadUsers();
+            await loadDashboardStats();
+
+        } catch (error) {
+
+            console.error("Suspend student error:", error);
+            showUsersMessage(error.message);
+        }
+    }
+
+    // =====================================================
+    // REACTIVATE STUDENT
+    // =====================================================
+
+    async function reactivateStudent(id) {
+
+        const confirmed = confirm(
+            "Are you sure you want to reactivate this student account?"
+        );
+
+        if (!confirmed) return;
+
+        const reason = prompt(
+            "Enter an optional reason for reactivating this account:"
+        );
+
+        if (reason === null) return;
+
+        try {
+
+            await apiRequest(
+                `/admin/users/${id}/reactivate`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({
+                        reason: reason.trim()
+                    })
+                }
+            );
+
+            showUsersMessage(
+                "Student account reactivated successfully.",
+                "green"
+            );
+
+            await loadUsers();
+            await loadDashboardStats();
+
+        } catch (error) {
+
+            console.error("Reactivate student error:", error);
+            showUsersMessage(error.message);
+        }
+    }
+
+    // =====================================================
+    // REFRESH VERIFICATION REQUESTS
+    // =====================================================
+
     document.getElementById("refreshRequests")
         .addEventListener("click", () => {
             loadVerificationRequests();
             loadDashboardStats();
         });
 
+    // =====================================================
     // LOGOUT
+    // =====================================================
+
     document.getElementById("adminLogout")
         .addEventListener("click", () => {
 
-            sessionStorage.removeItem("campusToken");
-            sessionStorage.removeItem("campusUser");
+            localStorage.removeItem("campusToken");
+            localStorage.removeItem("campusUser");
 
             window.location.href = "login.html";
         });
 
+    // =====================================================
     // INITIAL LOAD
+    // =====================================================
+
     loadDashboardStats();
     loadVerificationRequests();
+    loadUsers();
 
     // CLEAN UP PREVIEW WHEN PAGE IS CLOSED
     window.addEventListener("beforeunload", () => {
+
         if (currentObjectUrl) {
             URL.revokeObjectURL(currentObjectUrl);
         }
