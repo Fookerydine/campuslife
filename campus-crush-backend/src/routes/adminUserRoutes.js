@@ -12,40 +12,22 @@ const {
     getAdminActionHistory
 } = require("../controllers/adminUserController");
 
+// Protect all admin user routes
+router.use(authMiddleware, adminMiddleware);
+
+// GET ADMIN ACTION HISTORY
+router.get("/actions/history", getAdminActionHistory);
+
 // GET ALL USERS
-router.patch(
-    "/:id/reactivate",
-    authMiddleware,
-    adminMiddleware,
-    reactivateUser
-);
+router.get("/", getAllUsers);
 
-router.get(
-    "/",
-    authMiddleware,
-    adminMiddleware,
-    getAllUsers
-);
+// GET USER DETAILS
+router.get("/:id", getUserById);
 
-router.get(
-    "/:id",
-    authMiddleware,
-    adminMiddleware,
-    getUserById
-);
+// SUSPEND USER
+router.patch("/:id/suspend", suspendUser);
 
-router.get(
-    "/actions/history",
-    authMiddleware,
-    adminMiddleware,
-    getAdminActionHistory
-);
-
-router.patch(
-    "/:id/suspend",
-    authMiddleware,
-    adminMiddleware,
-    suspendUser
-);
+// REACTIVATE USER
+router.patch("/:id/reactivate", reactivateUser);
 
 module.exports = router;
