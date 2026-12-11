@@ -854,6 +854,365 @@ if (imageUrl) {
     }
 
     // =====================================================
+// COLLEGE MANAGEMENT
+// =====================================================
+
+const collegesTableBody = document.getElementById("collegesTableBody");
+const collegesMessage = document.getElementById("collegesMessage");
+
+const collegeSearch = document.getElementById("collegeSearch");
+const collegeStatusFilter = document.getElementById("collegeStatusFilter");
+
+const collegeModal = document.getElementById("collegeModal");
+const collegeForm = document.getElementById("collegeForm");
+
+const collegeModalTitle = document.getElementById("collegeModalTitle");
+
+const collegeIdInput = document.getElementById("collegeId");
+const collegeNameInput = document.getElementById("collegeName");
+const collegeCityInput = document.getElementById("collegeCity");
+const collegeStateInput = document.getElementById("collegeState");
+
+const saveCollegeBtn = document.getElementById("saveCollegeBtn");
+
+let collegesSearchTimer = null;
+
+// SHOW MESSAGE
+function showCollegesMessage(message, color = "red") {
+    collegesMessage.textContent = message;
+    collegesMessage.style.color = color;
+}
+
+// LOAD COLLEGES
+async function loadColleges() {
+
+    collegesTableBody.innerHTML = `
+        <tr>
+            <td colspan="8">Loading colleges...</td>
+        </tr>
+    `;
+
+    try {
+
+        const params = new URLSearchParams({
+            search: collegeSearch.value.trim(),
+            status: collegeStatusFilter.value
+        });
+
+        const data = await apiRequest(
+            `/admin/colleges?${params.toString()}`
+        );
+
+        if (!data.success) {
+            throw new Error(data.message || "Could not load colleges.");
+        }
+
+        renderColleges(data.colleges || []);
+
+    } catch (error) {
+
+        console.error("Load colleges error:", error);
+
+        collegesTableBody.innerHTML = `
+            <tr>
+                <td colspan="8">
+                    Could not load colleges: ${error.message}
+                </td>
+            </tr>
+        `;
+
+        showCollegesMessage(error.message);
+    }
+}
+
+// RENDER COLLEGES
+function renderColleges(colleges) {
+
+    collegesTableBody.innerHTML = "";
+
+    if (colleges.length === 0) {
+
+        collegesTableBody.innerHTML = `
+            <tr>
+                <td colspan="8">No colleges found.</td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    colleges.forEach(college => {
+
+        const row = document.createElement("tr");
+
+        // COLLEGE NAME
+        const nameCell = document.createElement("td");
+        nameCell.textContent = college.name || "N/A";
+        row.appendChild(nameCell);
+
+        // CITY
+        const cityCell = document.createElement("td");
+        cityCell.textContent = college.city || "N/A";
+        row.appendChild(cityCell);
+
+        // STATE
+        const stateCell = document.createElement("td");
+        stateCell.textContent = college.state || "N/A";
+        row.appendChild(stateCell);
+
+        // STUDENTS
+        const studentsCell = document.createElement("td");
+        studentsCell.textContent = college._count?.users ?? 0;
+        row.appendChild(studentsCell);
+
+        // VERIFICATIONS
+        const verificationsCell = document.createElement("td");
+        verificationsCell.textContent =
+            college._count?.verifications ?? 0;
+        row.appendChild(verificationsCell);
+
+        // SOCIETIES
+        const societiesCell = document.createElement("td");
+        societiesCell.textContent =
+            college._count?.societies ?? 0;
+        row.appendChild(societiesCell);
+
+        // STATUS
+        const statusCell = document.createElement("td");
+        const statusBadge = document.createElement("span");
+
+        statusBadge.textContent =
+            college.isActive ? "Active" : "Inactive";
+
+        statusBadge.className =
+            college.isActive
+                ? "status-approved"
+                : "status-rejected";
+
+        statusCell.appendChild(statusBadge);
+        row.appendChild(statusCell);
+
+        // ACTIONS
+        const actionsCell = document.createElement("td");
+
+        // EDIT BUTTON
+        const editButton = document.createElement("button");
+
+        editButton.className = "view-id-btn";
+        editButton.textContent = "Edit";
+
+        editButton.addEventListener("click", () => {
+            openCollegeModal(college);
+        });
+
+        actionsCell.appendChild(editButton);
+
+        // DEACTIVATE BUTTON
+        if (college.isActive) {
+
+            const deactivateButton = document.createElement("button");
+
+            deactivateButton.className = "reject-btn";
+            deactivateButton.textContent = "Deactivate";
+
+            deactivateButton.addEventListener("click", () => {
+                deactivateCollege(college.id);
+            });
+
+            actionsCell.appendChild(deactivateButton);
+        }
+
+        row.appendChild(actionsCell);
+
+        collegesTableBody.appendChild(row);
+    });
+}
+
+// OPEN ADD / EDIT MODAL
+function openCollegeModal(college = null) {
+
+    collegeForm.reset();
+
+    if (college) {
+
+        collegeModalTitle.textContent = "Edit College";
+
+        collegeIdInput.value = college.id;
+        collegeNameInput.value = college.name;
+        collegeCityInput.value = college.city;
+        collegeStateInput.value = college.state;
+
+        saveCollegeBtn.textContent = "Update College";
+
+    } else {
+
+        collegeModalTitle.textContent = "Add College";
+
+        collegeIdInput.value = "";
+
+        saveCollegeBtn.textContent = "Save College";
+    }
+
+    collegeModal.hidden = false;
+}
+
+// CLOSE MODAL
+function closeCollegeModal() {
+
+    collegeModal.hidden = true;
+    collegeForm.reset();
+    collegeIdInput.value = "";
+}
+
+document.getElementById("addCollegeBtn")
+    .addEventListener("click", () => {
+        openCollegeModal();
+    });
+
+document.getElementById("closeCollegeModal")
+    .addEventListener("click", closeCollegeModal);
+
+collegeModal.addEventListener("click", event => {
+
+    if (event.target === collegeModal) {
+        closeCollegeModal();
+    }
+});
+
+// CREATE / UPDATE COLLEGE
+collegeForm.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const collegeId = collegeIdInput.value;
+
+    const collegeData = {
+        name: collegeNameInput.value.trim(),
+        city: collegeCityInput.value.trim(),
+        state: collegeStateInput.value.trim()
+    };
+
+    if (
+        !collegeData.name ||
+        !collegeData.city ||
+        !collegeData.state
+    ) {
+        showCollegesMessage("All college fields are required.");
+        return;
+    }
+
+    saveCollegeBtn.disabled = true;
+    saveCollegeBtn.textContent = "Saving...";
+
+    try {
+
+        if (collegeId) {
+
+            await apiRequest(
+                `/admin/colleges/${collegeId}`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify(collegeData)
+                }
+            );
+
+            showCollegesMessage(
+                "College updated successfully.",
+                "green"
+            );
+
+        } else {
+
+            await apiRequest(
+                "/admin/colleges",
+                {
+                    method: "POST",
+                    body: JSON.stringify(collegeData)
+                }
+            );
+
+            showCollegesMessage(
+                "College added successfully.",
+                "green"
+            );
+        }
+
+        closeCollegeModal();
+
+        await loadColleges();
+        await loadDashboardStats();
+
+    } catch (error) {
+
+        console.error("Save college error:", error);
+
+        showCollegesMessage(error.message);
+
+    } finally {
+
+        saveCollegeBtn.disabled = false;
+
+        saveCollegeBtn.textContent =
+            collegeId ? "Update College" : "Save College";
+    }
+});
+
+// DEACTIVATE COLLEGE
+async function deactivateCollege(id) {
+
+    const confirmed = confirm(
+        "Are you sure you want to deactivate this college?\n\nExisting student records will be preserved."
+    );
+
+    if (!confirmed) return;
+
+    try {
+
+        await apiRequest(
+            `/admin/colleges/${id}/deactivate`,
+            {
+                method: "PATCH"
+            }
+        );
+
+        showCollegesMessage(
+            "College deactivated successfully.",
+            "green"
+        );
+
+        await loadColleges();
+        await loadDashboardStats();
+
+    } catch (error) {
+
+        console.error("Deactivate college error:", error);
+
+        showCollegesMessage(error.message);
+    }
+}
+
+// SEARCH COLLEGES
+collegeSearch.addEventListener("input", () => {
+
+    clearTimeout(collegesSearchTimer);
+
+    collegesSearchTimer = setTimeout(() => {
+        loadColleges();
+    }, 400);
+});
+
+// FILTER COLLEGES
+collegeStatusFilter.addEventListener("change", () => {
+    loadColleges();
+});
+
+// REFRESH COLLEGES
+document.getElementById("refreshColleges")
+    .addEventListener("click", () => {
+        loadColleges();
+    });
+
+    // =====================================================
     // REFRESH VERIFICATION REQUESTS
     // =====================================================
 
@@ -876,13 +1235,12 @@ if (imageUrl) {
             window.location.href = "login.html";
         });
 
-    // =====================================================
     // INITIAL LOAD
-    // =====================================================
 
-    loadDashboardStats();
-    loadVerificationRequests();
-    loadUsers();
+loadDashboardStats();
+loadVerificationRequests();
+loadUsers();
+loadColleges();
 
     // CLEAN UP PREVIEW WHEN PAGE IS CLOSED
     window.addEventListener("beforeunload", () => {
