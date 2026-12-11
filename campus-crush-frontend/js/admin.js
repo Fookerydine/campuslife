@@ -1212,6 +1212,164 @@ document.getElementById("refreshColleges")
         loadColleges();
     });
 
+
+// ==========================================
+// ADMIN ACTIVITY HISTORY
+// ==========================================
+
+const activityTableBody = document.getElementById("activityTableBody");
+const activityMessage = document.getElementById("activityMessage");
+
+const refreshActivityBtn = document.getElementById("refreshActivity");
+const activityPrevPage = document.getElementById("activityPrevPage");
+const activityNextPage = document.getElementById("activityNextPage");
+const activityPageInfo = document.getElementById("activityPageInfo");
+
+let activityPage = 1;
+const activityLimit = 10;
+let activityTotalPages = 1;
+
+
+// Escape HTML before displaying API data
+function escapeActivityText(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+// Display activity history
+async function loadActivityHistory() {
+    if (!activityTableBody) return;
+
+    try {
+        activityTableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Loading activity history...</td>
+            </tr>
+        `;
+
+        if (activityMessage) {
+            activityMessage.textContent = "";
+        }
+
+        const data = await apiRequest(
+            `/admin/users/actions/history?page=${activityPage}&limit=${activityLimit}`
+        );
+
+        if (!data.success) {
+            throw new Error(data.message || "Could not load activity history");
+        }
+
+        const actions = data.actions || [];
+
+        activityTotalPages = data.pagination?.totalPages || 1;
+
+        if (actions.length === 0) {
+            activityTableBody.innerHTML = `
+                <tr>
+                    <td colspan="5">No administrative activity found.</td>
+                </tr>
+            `;
+        } else {
+            activityTableBody.innerHTML = actions.map(action => {
+                const actionName = escapeActivityText(
+                    action.action || "UNKNOWN"
+                );
+
+                const reason = escapeActivityText(
+                    action.reason || "No reason provided"
+                );
+
+                const adminId = escapeActivityText(action.adminId);
+                const targetUserId = escapeActivityText(action.targetUserId);
+
+                const date = action.createdAt
+                    ? new Date(action.createdAt).toLocaleString()
+                    : "Unknown";
+
+                const safeDate = escapeActivityText(date);
+
+                return `
+                    <tr>
+                        <td>#${adminId}</td>
+                        <td>#${targetUserId}</td>
+                        <td>
+                            <span class="activity-action">
+                                ${actionName}
+                            </span>
+                        </td>
+                        <td>${reason}</td>
+                        <td>${safeDate}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        if (activityPageInfo) {
+            activityPageInfo.textContent =
+                `Page ${activityPage} of ${activityTotalPages}`;
+        }
+
+        if (activityPrevPage) {
+            activityPrevPage.disabled = activityPage <= 1;
+        }
+
+        if (activityNextPage) {
+            activityNextPage.disabled =
+                activityPage >= activityTotalPages;
+        }
+
+    } catch (error) {
+        console.error("Activity history error:", error);
+
+        activityTableBody.innerHTML = `
+            <tr>
+                <td colspan="5">Failed to load activity history.</td>
+            </tr>
+        `;
+
+        if (activityMessage) {
+            activityMessage.textContent =
+                error.message || "Something went wrong.";
+        }
+    }
+}
+
+
+// Refresh activity history
+if (refreshActivityBtn) {
+    refreshActivityBtn.addEventListener("click", () => {
+        activityPage = 1;
+        loadActivityHistory();
+    });
+}
+
+
+// Previous page
+if (activityPrevPage) {
+    activityPrevPage.addEventListener("click", () => {
+        if (activityPage > 1) {
+            activityPage--;
+            loadActivityHistory();
+        }
+    });
+}
+
+
+// Next page
+if (activityNextPage) {
+    activityNextPage.addEventListener("click", () => {
+        if (activityPage < activityTotalPages) {
+            activityPage++;
+            loadActivityHistory();
+        }
+    });
+}
+    
     // =====================================================
     // REFRESH VERIFICATION REQUESTS
     // =====================================================
@@ -1241,6 +1399,7 @@ loadDashboardStats();
 loadVerificationRequests();
 loadUsers();
 loadColleges();
+loadActivityHistory();
 
     // CLEAN UP PREVIEW WHEN PAGE IS CLOSED
     window.addEventListener("beforeunload", () => {
