@@ -1,10 +1,15 @@
 const prisma = require("../config/database");
 
-// GET ALL USERS WITH PAGINATION AND SEARCH
+// GET ALL USERS WITH PAGINATION, SEARCH AND FILTERS
 const getAllUsers = async (req, res) => {
     try {
-        let page = Number(req.query.page) || 1;
-        let limit = Number(req.query.limit) || 10;
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+        const search = typeof req.query.search === "string"
+            ? req.query.search.trim()
+            : "";
+
+        const status = req.query.status || "ALL";
 
         if (!Number.isInteger(page) || page < 1) {
             return res.status(400).json({
@@ -20,27 +25,35 @@ const getAllUsers = async (req, res) => {
             });
         }
 
-        const search = req.query.search?.trim();
+        if (!["ALL", "ACTIVE", "SUSPENDED"].includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user status filter"
+            });
+        }
 
-        const where = search
-            ? {
+        const where = {
+            role: "USER",
+
+            ...(status === "ACTIVE" ? { isSuspended: false } : {}),
+            ...(status === "SUSPENDED" ? { isSuspended: true } : {}),
+
+            ...(search ? {
                 OR: [
+                    { name: { contains: search } },
+                    { email: { contains: search } },
                     {
-                        name: {
-                            contains: search
-                        }
-                    },
-                    {
-                        email: {
-                            contains: search
+                        college: {
+                            is: {
+                                name: { contains: search }
+                            }
                         }
                     }
                 ]
-            }
-            : {};
+            } : {})
+        };
 
         const [users, totalUsers] = await Promise.all([
-
             prisma.user.findMany({
                 where,
                 select: {
@@ -50,8 +63,25 @@ const getAllUsers = async (req, res) => {
                     role: true,
                     isAgeVerified: true,
                     isCollegeVerified: true,
+                    isSuspended: true,
+                    suspendedAt: true,
+                    suspensionsReason: true,
                     collegeId: true,
-                    createdAt: true
+                    createdAt: true,
+
+                    profile: {
+                        select: {
+                            profileImage: true
+                        }
+                    },
+
+                    college: {
+                        select: {
+                            name: true,
+                            city: true,
+                            state: true
+                        }
+                    }
                 },
                 orderBy: {
                     createdAt: "desc"
@@ -60,10 +90,7 @@ const getAllUsers = async (req, res) => {
                 take: limit
             }),
 
-            prisma.user.count({
-                where
-            })
-
+            prisma.user.count({ where })
         ]);
 
         return res.status(200).json({
@@ -88,6 +115,7 @@ const getAllUsers = async (req, res) => {
     }
 };
 
+
 // GET DETAILS OF ONE USER
 const getUserById = async (req, res) => {
     try {
@@ -111,6 +139,9 @@ const getUserById = async (req, res) => {
                 role: true,
                 isAgeVerified: true,
                 isCollegeVerified: true,
+                isSuspended: true,
+suspendedAt: true,
+suspensionsReason: true,
                 collegeId: true,
                 createdAt: true,
                 updatedAt: true,
@@ -171,11 +202,11 @@ const suspendUser = async (req, res) => {
             });
         }
 
-        if (!reason || !reason.trim()) {
-            return res.status(400).json({
-                success: false,
-                message: "Suspension reason is required"
-            });
+        if (typeof reason !== "string" || !reason.trim()) {
+    return res.status(400).json({
+        success: false,
+        message: "A valid suspension reason is required"
+    });
         }
 
         if (userId === adminId) {
@@ -310,7 +341,9 @@ const reactivateUser = async (req, res) => {
                     adminId,
                     targetUserId: userId,
                     action: "USER_REACTIVATED",
-                    reason: reason?.trim() || null
+                    reason: typeof reason === "string" && reason.trim()
+    ? reason.trim()
+    : null
                 }
             })
         ]);
