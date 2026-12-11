@@ -345,8 +345,58 @@
 </div>
 
     <section id="activity" class="admin-section">
-        <h2>Admin Activity</h2>
-        <p>Admin activity history will be added next.</p>
+
+    <div class="section-heading">
+        <div>
+            <h2>Admin Activity History</h2>
+            <p>Monitor administrative actions performed on Campus Life.</p>
+        </div>
+
+        <button id="refreshActivity" class="admin-button" type="button">
+            Refresh
+        </button>
+    </div>
+
+    <div id="activityMessage"></div>
+
+    <div class="table-container">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>Admin ID</th>
+                    <th>Target Student ID</th>
+                    <th>Action</th>
+                    <th>Reason</th>
+                    <th>Date & Time</th>
+                </tr>
+            </thead>
+
+            <tbody id="activityTableBody">
+                <tr>
+                    <td colspan="5">Loading activity...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="admin-pagination">
+
+        <button id="activityPrevPage" type="button" disabled>
+            Previous
+        </button>
+
+        <span id="activityPageInfo">Page 1</span>
+
+        <button id="activityNextPage" type="button" disabled>
+            Next
+        </button>
+
+    </div>
+
     </section>
 
 </main>
