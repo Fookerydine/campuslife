@@ -137,9 +137,81 @@
 </div>
 
     <section id="users" class="admin-section">
-        <h2>User Management</h2>
-        <p>User management panel will be added next.</p>
-    </section>
+
+    <div class="section-heading">
+        <div>
+            <h2>User Management</h2>
+            <p>View, search and manage registered students.</p>
+        </div>
+
+        <button id="refreshUsers" class="admin-button" type="button">
+            Refresh
+        </button>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="user-management-toolbar">
+
+        <input
+            type="search"
+            id="userSearch"
+            placeholder="Search by student name, email or college..."
+            autocomplete="off"
+        >
+
+        <select id="userStatusFilter">
+            <option value="ALL">All Accounts</option>
+            <option value="ACTIVE">Active Accounts</option>
+            <option value="SUSPENDED">Suspended Accounts</option>
+        </select>
+
+    </div>
+
+    <div id="usersMessage"></div>
+
+    <!-- Users Table -->
+    <div class="table-container">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>College</th>
+                    <th>College Verification</th>
+                    <th>Account Status</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="usersTableBody">
+                <tr>
+                    <td colspan="7">Loading students...</td>
+                </tr>
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="admin-pagination">
+
+        <button id="usersPrevPage" type="button" disabled>
+            Previous
+        </button>
+
+        <span id="usersPageInfo">Page 1</span>
+
+        <button id="usersNextPage" type="button" disabled>
+            Next
+        </button>
+
+    </div>
+
+</section>
 
     <section id="colleges" class="admin-section">
         <h2>College Management</h2>
