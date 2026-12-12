@@ -650,9 +650,24 @@ if (imageUrl) {
                 }
 
                 actionCell.appendChild(statusButton);
-                row.appendChild(actionCell);
 
-                usersTableBody.appendChild(row);
+// DELETE BUTTON
+const deleteButton = document.createElement("button");
+
+deleteButton.className = "reject-btn";
+deleteButton.textContent = "Delete";
+
+deleteButton.style.marginLeft = "5px";
+
+deleteButton.addEventListener("click", () => {
+    deleteStudent(student.id, student.name);
+});
+
+actionCell.appendChild(deleteButton);
+
+row.appendChild(actionCell);
+
+usersTableBody.appendChild(row);
             });
 
         } catch (error) {
@@ -853,6 +868,59 @@ if (imageUrl) {
         }
     }
 
+
+// =====================================================
+// DELETE STUDENT
+// =====================================================
+
+async function deleteStudent(id, studentName) {
+
+    const confirmed = confirm(
+        `WARNING: You are about to permanently delete ${studentName}.\n\n` +
+        "This action cannot be undone. The student's profile, posts, " +
+        "comments, connections and other associated records may be deleted.\n\n" +
+        "Do you want to continue?"
+    );
+
+    if (!confirmed) return;
+
+    const finalConfirmation = prompt(
+        `Type DELETE to permanently delete ${studentName}:`
+    );
+
+    if (finalConfirmation !== "DELETE") {
+        alert("Deletion cancelled.");
+        return;
+    }
+
+    try {
+
+        await apiRequest(
+            `/admin/users/${id}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        showUsersMessage(
+            "Student account permanently deleted.",
+            "green"
+        );
+
+        await loadUsers();
+        await loadDashboardStats();
+        await loadActivityHistory();
+
+    } catch (error) {
+
+        console.error("Delete student error:", error);
+
+        showUsersMessage(error.message);
+
+        alert(error.message);
+    }
+}
+    
     // =====================================================
 // COLLEGE MANAGEMENT
 // =====================================================
