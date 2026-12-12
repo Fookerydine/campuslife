@@ -9,6 +9,7 @@ const {
     getUserById,
     suspendUser,
     reactivateUser,
+    deleteUser,
     getAdminActionHistory
 } = require("../controllers/adminUserController");
 
@@ -29,5 +30,6 @@ router.patch("/:id/suspend", suspendUser);
 
 // REACTIVATE USER
 router.patch("/:id/reactivate", reactivateUser);
+router.delete("/:id", deleteUser);
 
 module.exports = router;
