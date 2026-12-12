@@ -164,14 +164,19 @@ const createCollege = async (req, res) => {
             college
         });
 
-    } catch (error) {
-        console.error("Create college error:", error);
+    }  catch (error) {
+    console.error("CREATE COLLEGE FAILED");
+    console.error("Error name:", error.name);
+    console.error("Error code:", error.code);
+    console.error("Error message:", error.message);
+    console.error("Error metadata:", error.meta);
+    console.error("Full error:", error);
 
-        return res.status(500).json({
-            success: false,
-            message: "Could not create college"
-        });
-    }
+    return res.status(500).json({
+        success: false,
+        message: "Could not create college"
+    });
+}
 };
 
 
