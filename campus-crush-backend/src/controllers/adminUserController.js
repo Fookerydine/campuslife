@@ -363,6 +363,136 @@ const reactivateUser = async (req, res) => {
     }
 };
 
+
+// PERMANENTLY DELETE USER ACCOUNT
+const deleteUser = async (req, res) => {
+    try {
+        const userId = Number(req.params.id);
+        const adminId = Number(req.user.id);
+
+        if (!Number.isInteger(userId) || userId <= 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid user ID"
+            });
+        }
+
+        if (userId === adminId) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot delete your own account"
+            });
+        }
+
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                name: true,
+                role: true
+            }
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        if (user.role === "ADMIN") {
+            return res.status(403).json({
+                success: false,
+                message: "Admin accounts cannot be deleted"
+            });
+        }
+
+        // Check whether the user owns societies or leads teams.
+        const [createdSocieties, ledTeams] = await Promise.all([
+            prisma.society.count({
+                where: { createdById: userId }
+            }),
+
+            prisma.societyTeam.count({
+                where: { leaderId: userId }
+            })
+        ]);
+
+        if (createdSocieties > 0 || ledTeams > 0) {
+            return res.status(409).json({
+                success: false,
+                message:
+                    "This student owns societies or leads society teams. Transfer ownership and leadership before deleting this account.",
+                createdSocieties,
+                ledTeams
+            });
+        }
+
+        await prisma.$transaction(async (tx) => {
+
+            // Delete messages sent or received by the user.
+            await tx.message.deleteMany({
+                where: {
+                    OR: [
+                        { senderId: userId },
+                        { receiverId: userId }
+                    ]
+                }
+            });
+
+            // Delete conversations involving the user.
+            await tx.conversation.deleteMany({
+                where: {
+                    OR: [
+                        { userOneId: userId },
+                        { userTwoId: userId }
+                    ]
+                }
+            });
+
+            // Delete notifications involving this user.
+            await tx.notification.deleteMany({
+                where: {
+                    OR: [
+                        { userId: userId },
+                        { actorId: userId }
+                    ]
+                }
+            });
+
+            // Preserve the audit record.
+            await tx.adminAction.create({
+                data: {
+                    adminId,
+                    targetUserId: userId,
+                    action: "USER_DELETED",
+                    reason: "Student account permanently deleted by administrator"
+                }
+            });
+
+            // Delete the user.
+            // Other dependent records with onDelete: Cascade
+            // will be removed automatically.
+            await tx.user.delete({
+                where: { id: userId }
+            });
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Student account permanently deleted"
+        });
+
+    } catch (error) {
+        console.error("Delete user error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not delete student account"
+        });
+    }
+};
+
 // GET ADMIN ACTION HISTORY
 const getAdminActionHistory = async (req, res) => {
     try {
@@ -413,5 +543,6 @@ module.exports = {
     getUserById,
     suspendUser,
     reactivateUser,
+    deleteUser,
     getAdminActionHistory
 };
